@@ -16462,7 +16462,7 @@
           "pa_num": 4,
           "inning": 1,
           "player": "Hector",
-          "outcome": "1B",
+          "outcome": "2B",
           "rbi": 1,
           "run_scored": false,
           "bases_reached": 2,
@@ -16890,7 +16890,7 @@
           "driven_in_by": "",
           "driven_by_pa_num": null,
           "dp_outs": [],
-          "note": "Forced out at 3rd on Alex's FC"
+          "note": "Forced out on Alex's FC (base to be confirmed from video; 3rd for now)"
         },
         {
           "pa_num": 31,
