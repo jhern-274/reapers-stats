@@ -38,10 +38,10 @@
     },
     {
       "id": "e_sponsorship_12_5_26",
-      "name": "E Sponsorship 12/5/26",
+      "name": "Depend on a Friend Sponsorship 12/5/26",
       "year": "2026",
       "event": "UTRIP (USSSA)",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "finish": "2nd place"
     }
   ],
@@ -16347,13 +16347,14 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 1 of the E Sponsorship tournament. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 1 of the Depend on a Friend Sponsorship tournament. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Wilson"
     },
     {
       "game_id": 31,
       "date": "2026-12-05",
-      "opponent": "SFS",
+      "opponent": "South Florida Swingers",
       "result": "W",
       "team_runs": 11,
       "opp_runs": 1,
@@ -16961,8 +16962,9 @@
           "note": "Walk-off single, game over 11-1"
         }
       ],
-      "note": "Game 2 of the E Sponsorship tournament. Won on Adrien's walk-off single in the 5th. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 2 of the Depend on a Friend Sponsorship tournament. Won on Adrien's walk-off single in the 5th. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 32,
@@ -17479,8 +17481,8 @@
           "note": "Walk-off double, game over 15-0"
         }
       ],
-      "note": "Game 3 of the E Sponsorship tournament. Won 15-0 on Rob's walk-off double in the 3rd. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 3 of the Depend on a Friend Sponsorship tournament. Won 15-0 on Rob's walk-off double in the 3rd. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera"
     },
     {
       "game_id": 33,
@@ -18012,13 +18014,14 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 4 of the E Sponsorship tournament: winners bracket final. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 4 of the Depend on a Friend Sponsorship tournament: winners bracket final. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 34,
       "date": "2026-12-06",
-      "opponent": "Serpientes",
+      "opponent": "Serpientes/JSKPainting",
       "result": "W",
       "team_runs": 18,
       "opp_runs": 13,
@@ -18026,7 +18029,7 @@
       "live_mode": false,
       "home_away": "Home",
       "tournament_id": "e_sponsorship_12_5_26",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "current_inning": 5,
       "bench_players": [],
       "lineup": [
@@ -18755,7 +18758,8 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 5 of the E Sponsorship tournament: losers bracket final. Entered from the scorebook photo."
+      "note": "Game 5 of the Depend on a Friend Sponsorship tournament: losers bracket final. Entered from the scorebook photo.",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 35,
@@ -18768,7 +18772,7 @@
       "live_mode": false,
       "home_away": "Away",
       "tournament_id": "e_sponsorship_12_5_26",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "current_inning": 6,
       "bench_players": [],
       "lineup": [
@@ -19384,8 +19388,9 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 6 of the E Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo.",
-      "hr_limit": 1
+      "note": "Game 6 of the Depend on a Friend Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo.",
+      "hr_limit": 1,
+      "field": "Red Rawlings"
     }
   ]
 }
