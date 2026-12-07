@@ -1541,7 +1541,7 @@ if page == "📊 Dashboard":
 
     with tab_log:
         glog = pd.DataFrame([{
-            "Game": g["game_id"], "Date": g["date"], "Opponent": g["opponent"],
+            "Game": g["game_id"], "Date": g["date"], "Place": g.get("location") or "—", "Opponent": g["opponent"],
             "Result": g.get("result") or "Live",
             "Score": (f'{g["team_runs"]}-{g["opp_runs"]}' if g.get("result") else "In progress"),
             "Type": g.get("type", "regular").title(),
@@ -3324,7 +3324,8 @@ elif page == "📋 History":
             tourn_tag = f"  [{g_tourn}{' · ' + g['stage'] if g.get('stage') else ''}]" if g_tourn else ""
             score_part = (f"{g.get('team_runs','?')}-{g.get('opp_runs','?')}"
                           if g.get("result") else "In progress")
-            label = f'{g["date"]}  ·  {rw} {score_part}  vs  {g["opponent"]}  [{g.get("type","regular").title()}]{tourn_tag}'
+            place = f'  ·  📍 {g["location"]}' if g.get("location") else ""
+            label = f'{g["date"]}  ·  {rw} {score_part}  vs  {g["opponent"]}  [{g.get("type","regular").title()}]{tourn_tag}{place}'
             with st.expander(label):
                 pas = g.get("plate_appearances", [])
                 if pas:
