@@ -1251,6 +1251,9 @@ if page == "📊 Dashboard":
     if active_tournament_id and tournaments:
         tn = next((t for t in tournaments if t["id"] == active_tournament_id), None)
         tourn_label = tn["name"] if tn else "All Tournaments"
+        if tn and tn.get("finish"):
+            _medal = {"1": "🏆", "2": "🥈", "3": "🥉"}.get(tn["finish"].strip()[:1], "🏅")
+            tourn_label += f"  ·  {_medal} {tn['finish']}"
     elif active_event:
         tourn_label = active_event
     elif not tournaments:
