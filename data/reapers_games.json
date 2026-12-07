@@ -4,44 +4,50 @@
       "id": "default",
       "name": "Alby 6/13/2026",
       "year": "2026",
-      "event": "Alby's"
+      "event": "Alby's",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "id": "usssa_mills_6_20_26",
       "name": "USSSA Mills 6/20/26",
       "year": "2026",
-      "event": "UTRIP (USSSA)"
+      "event": "UTRIP (USSSA)",
+      "location": "Mills Pond, Broward"
     },
     {
       "id": "usssa_port_st_lucie_7_11",
       "name": "USSSA Port St Lucie 7/11",
       "year": "2026",
-      "event": "UTRIP (USSSA)"
+      "event": "UTRIP (USSSA)",
+      "location": "Port St Lucie"
     },
     {
       "id": "usssa_mills_states_warm_up_07_25_2026",
       "name": "USSSA Mills  States Warm Up 07/25/2026",
       "year": "2026",
-      "event": "UTRIP (USSSA)"
+      "event": "UTRIP (USSSA)",
+      "location": "Mills Pond, Broward"
     },
     {
       "id": "pipo_and_martha_10_3_26",
       "name": "Pipo and Martha 10/3/26",
       "year": "2026",
-      "event": "Pipo and Martha"
+      "event": "Pipo and Martha",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "id": "koala_tourney_10_10_26",
       "name": "Koala Tourney 10/10/26",
       "year": "2026",
-      "event": "Koala"
+      "event": "Koala",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "id": "e_sponsorship_12_5_26",
-      "name": "E Sponsorship 12/5/26",
+      "name": "Depend on a Friend Sponsorship 12/5/26",
       "year": "2026",
       "event": "UTRIP (USSSA)",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "finish": "2nd place"
     }
   ],
@@ -395,7 +401,8 @@
           "run_scored": false
         }
       ],
-      "tournament_id": "default"
+      "tournament_id": "default",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 2,
@@ -698,7 +705,8 @@
           "run_scored": false
         }
       ],
-      "tournament_id": "default"
+      "tournament_id": "default",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 3,
@@ -1025,7 +1033,8 @@
           "run_scored": false
         }
       ],
-      "tournament_id": "default"
+      "tournament_id": "default",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 4,
@@ -1440,7 +1449,8 @@
           "run_scored": true
         }
       ],
-      "tournament_id": "default"
+      "tournament_id": "default",
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 5,
@@ -1938,7 +1948,8 @@
       "opp_innings": {
         "1": 5,
         "2": 6
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 6,
@@ -2413,7 +2424,8 @@
       "opp_innings": {
         "5": 0,
         "4": 7
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 7,
@@ -2952,7 +2964,8 @@
       ],
       "opp_innings": {
         "1": 10
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 8,
@@ -3566,7 +3579,8 @@
       ],
       "opp_innings": {
         "1": 9
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 9,
@@ -4053,7 +4067,8 @@
       ],
       "opp_innings": {
         "1": 7
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 10,
@@ -4604,7 +4619,8 @@
       "opp_innings": {
         "2": 0,
         "1": 4
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 11,
@@ -5266,7 +5282,8 @@
       ],
       "opp_innings": {
         "1": 13
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 12,
@@ -6020,7 +6037,8 @@
       ],
       "opp_innings": {
         "1": 8
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 13,
@@ -6658,7 +6676,8 @@
       ],
       "opp_innings": {
         "1": 8
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 14,
@@ -7336,7 +7355,8 @@
       ],
       "opp_innings": {
         "1": 10
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 15,
@@ -7786,7 +7806,8 @@
       ],
       "opp_innings": {
         "5": 10
-      }
+      },
+      "location": "Port St Lucie"
     },
     {
       "game_id": 16,
@@ -8455,7 +8476,8 @@
       ],
       "opp_innings": {
         "1": 5
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 17,
@@ -9184,7 +9206,8 @@
       ],
       "opp_innings": {
         "1": 13
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 18,
@@ -9845,7 +9868,8 @@
       ],
       "opp_innings": {
         "1": 11
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 19,
@@ -10488,7 +10512,8 @@
       ],
       "opp_innings": {
         "1": 11
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 20,
@@ -11231,7 +11256,8 @@
       ],
       "opp_innings": {
         "1": 17
-      }
+      },
+      "location": "Mills Pond, Broward"
     },
     {
       "game_id": 21,
@@ -11838,7 +11864,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 22,
@@ -12241,7 +12268,8 @@
           "note": "HR over the limit, inning over",
           "ie": true
         }
-      ]
+      ],
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 23,
@@ -12653,7 +12681,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 24,
@@ -12975,7 +13004,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Indian Hammocks, Kendall"
     },
     {
       "game_id": 25,
@@ -13468,7 +13498,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 26,
@@ -13976,7 +14007,8 @@
         }
       ],
       "hr_limit": 2,
-      "unlimited_hr_batter": "Kevin Dykes"
+      "unlimited_hr_batter": "Kevin Dykes",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 27,
@@ -14570,7 +14602,8 @@
           "note": "Double play (2 outs). Umpire incorrectly called it the 3rd out and ended the inning; only 2 outs were recorded."
         }
       ],
-      "umpire_note": "Game ended after the 4th when the umpire wrongly counted 3 outs (actual: 2)."
+      "umpire_note": "Game ended after the 4th when the umpire wrongly counted 3 outs (actual: 2).",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 28,
@@ -15175,7 +15208,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 29,
@@ -15718,7 +15752,8 @@
           "note": "Final out - eliminated"
         }
       ],
-      "note": "Eliminated from tournament"
+      "note": "Eliminated from tournament",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 30,
@@ -16347,13 +16382,14 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 1 of the E Sponsorship tournament. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 1 of the Depend on a Friend Sponsorship tournament. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Wilson"
     },
     {
       "game_id": 31,
       "date": "2026-12-05",
-      "opponent": "SFS",
+      "opponent": "South Florida Swingers",
       "result": "W",
       "team_runs": 11,
       "opp_runs": 1,
@@ -16961,8 +16997,9 @@
           "note": "Walk-off single, game over 11-1"
         }
       ],
-      "note": "Game 2 of the E Sponsorship tournament. Won on Adrien's walk-off single in the 5th. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 2 of the Depend on a Friend Sponsorship tournament. Won on Adrien's walk-off single in the 5th. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 32,
@@ -17479,8 +17516,8 @@
           "note": "Walk-off double, game over 15-0"
         }
       ],
-      "note": "Game 3 of the E Sponsorship tournament. Won 15-0 on Rob's walk-off double in the 3rd. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 3 of the Depend on a Friend Sponsorship tournament. Won 15-0 on Rob's walk-off double in the 3rd. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera"
     },
     {
       "game_id": 33,
@@ -18012,13 +18049,14 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 4 of the E Sponsorship tournament: winners bracket final. Entered from the scorebook photo.",
-      "location": "Viera"
+      "note": "Game 4 of the Depend on a Friend Sponsorship tournament: winners bracket final. Entered from the scorebook photo.",
+      "location": "Space Coast Complex, Viera",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 34,
       "date": "2026-12-06",
-      "opponent": "Serpientes",
+      "opponent": "Serpientes/JSKPainting",
       "result": "W",
       "team_runs": 18,
       "opp_runs": 13,
@@ -18026,7 +18064,7 @@
       "live_mode": false,
       "home_away": "Home",
       "tournament_id": "e_sponsorship_12_5_26",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "current_inning": 5,
       "bench_players": [],
       "lineup": [
@@ -18755,7 +18793,8 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 5 of the E Sponsorship tournament: losers bracket final. Entered from the scorebook photo."
+      "note": "Game 5 of the Depend on a Friend Sponsorship tournament: losers bracket final. Entered from the scorebook photo.",
+      "field": "Red Rawlings"
     },
     {
       "game_id": 35,
@@ -18768,7 +18807,7 @@
       "live_mode": false,
       "home_away": "Away",
       "tournament_id": "e_sponsorship_12_5_26",
-      "location": "Viera",
+      "location": "Space Coast Complex, Viera",
       "current_inning": 6,
       "bench_players": [],
       "lineup": [
@@ -19384,8 +19423,9 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 6 of the E Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo.",
-      "hr_limit": 1
+      "note": "Game 6 of the Depend on a Friend Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo.",
+      "hr_limit": 1,
+      "field": "Red Rawlings"
     }
   ]
 }
