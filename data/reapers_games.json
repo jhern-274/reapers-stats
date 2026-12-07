@@ -39,7 +39,8 @@
       "id": "koala_tourney_10_10_26",
       "name": "Koala Tourney 10/10/26",
       "year": "2026",
-      "event": "Koala"
+      "event": "Koala",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "id": "e_sponsorship_12_5_26",
@@ -13497,7 +13498,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 26,
@@ -14005,7 +14007,8 @@
         }
       ],
       "hr_limit": 2,
-      "unlimited_hr_batter": "Kevin Dykes"
+      "unlimited_hr_batter": "Kevin Dykes",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 27,
@@ -14599,7 +14602,8 @@
           "note": "Double play (2 outs). Umpire incorrectly called it the 3rd out and ended the inning; only 2 outs were recorded."
         }
       ],
-      "umpire_note": "Game ended after the 4th when the umpire wrongly counted 3 outs (actual: 2)."
+      "umpire_note": "Game ended after the 4th when the umpire wrongly counted 3 outs (actual: 2).",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 28,
@@ -15204,7 +15208,8 @@
           "fc_out_at": 0,
           "batter_out_at": 0
         }
-      ]
+      ],
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 29,
@@ -15747,7 +15752,8 @@
           "note": "Final out - eliminated"
         }
       ],
-      "note": "Eliminated from tournament"
+      "note": "Eliminated from tournament",
+      "location": "Bucky Dent Park, Hialeah"
     },
     {
       "game_id": 30,
