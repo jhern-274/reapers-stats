@@ -19384,7 +19384,8 @@
           "dp_outs": []
         }
       ],
-      "note": "Game 6 of the E Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo."
+      "note": "Game 6 of the E Sponsorship tournament: championship game. Lobos (undefeated) won, so no if-necessary game. Reapers finished 2nd. Entered from the scorebook photo.",
+      "hr_limit": 1
     }
   ]
 }
