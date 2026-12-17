@@ -3488,14 +3488,18 @@ elif page == "🆚 Opponents":
         _vs = build_per_game_df(_pg, walks_as_hits)
         if not _vs.empty:
             st.markdown(f"##### Our hitting vs {_pick}")
-            _all_stats = st.toggle("Show all stats", key="opp_all_stats")
             _vt = season_totals(_vs, walks_as_hits).sort_values(["OPS", "H"], ascending=False)
-            _want = (["player", "G", "AB", "H", "2B", "3B", "HR", "BB", "R", "RBI", "AVG", "OBP", "SLG", "OPS"] if _all_stats
-                     else ["player", "AB", "H", "HR", "RBI", "AVG", "OPS"])
-            _cfg = {c: st.column_config.NumberColumn(width=36) for c in _want if c != "player"}
-            _cfg.update({c: st.column_config.NumberColumn(width=52, format="%.3f")
-                         for c in ("AVG", "OBP", "SLG", "OPS") if c in _want})
-            _cfg["Player"] = st.column_config.TextColumn(width=92, pinned=True)
+            # key stats fit on a phone screen; swipe right for hit types and the rest
+            _want = ["player", "AB", "H", "HR", "RBI", "AVG", "OBP", "OPS",
+                     "1B", "2B", "3B", "HR_OTF", "HR_ITP", "SLG", "BB", "SF", "R", "G"]
+            _cfg = {c: st.column_config.NumberColumn(width=30) for c in _want if c != "player"}
+            _cfg.update({c: st.column_config.NumberColumn(width=48, format="%.3f") for c in ("AVG", "OBP", "SLG", "OPS")})
+            _cfg["RBI"] = st.column_config.NumberColumn(width=36)
+            _cfg["HR_OTF"] = st.column_config.NumberColumn("OTF", width=40, help="Home runs over the fence")
+            _cfg["HR_ITP"] = st.column_config.NumberColumn("ITP", width=40, help="Inside-the-park home runs")
+            _cfg["SF"] = st.column_config.NumberColumn(width=36, help="Sac flies")
+            _cfg["G"] = st.column_config.NumberColumn(width=36, help="Games")
+            _cfg["Player"] = st.column_config.TextColumn(width=80, pinned=True)
             st.dataframe(_vt[[c for c in _want if c in _vt.columns]].rename(columns={"player": "Player"}),
                          column_config=_cfg, hide_index=True, use_container_width=True)
 
