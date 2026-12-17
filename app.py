@@ -1144,7 +1144,7 @@ with st.sidebar:
     active_tournament_id = st.session_state.active_tournament_id
 
     st.markdown("---")
-    _pages = ["📊 Dashboard", "🧢 My Stats", "👥 Roster", "⚾ Log Game", "📋 History", "📸 Photos", "⚙️ Settings"]
+    _pages = ["📊 Dashboard", "🧢 My Stats", "🆚 Opponents", "👥 Roster", "⚾ Log Game", "📋 History", "📸 Photos", "⚙️ Settings"]
     page = st.radio(
         "Navigate", _pages,
         index=st.session_state.get("_nav_idx", 1 if st.query_params.get("player") else 0),
@@ -3368,7 +3368,7 @@ elif page == "📋 History":
                     st.session_state.lg_game = copy.deepcopy(g)
                     st.session_state["editing_game_id"] = g["game_id"]
                     st.session_state["lg_current_inning"] = g.get("current_inning", 1)
-                    st.session_state["_nav_idx"] = 2
+                    st.session_state["_nav_idx"] = _pages.index("⚾ Log Game")
                     st.rerun()
                 if dc.button("🗑️ Delete game", key=f"del_g_{g['game_id']}", use_container_width=True):
                     games_data["games"] = [x for x in games_data["games"] if x["game_id"] != g["game_id"]]
@@ -3378,6 +3378,80 @@ elif page == "📋 History":
 # ═══════════════════════════════════════════════════════════════════════════════
 # PAGE: SETTINGS
 # ═══════════════════════════════════════════════════════════════════════════════
+
+elif page == "🆚 Opponents":
+    st.markdown("## 🆚 Opponents")
+    st.caption("Every team we've played, all time. The sidebar's Event and Tournament filters don't apply here; "
+               "use the event buttons below instead.")
+    _played = [g for g in all_games if g.get("result")]
+    if not _played:
+        st.info("No finished games yet.")
+        st.stop()
+
+    _tname = {t["id"]: t["name"] for t in tournaments}
+    _ev_of = lambda g: _tid_event.get(g.get("tournament_id"), "Regular season")
+    _events = sorted({_ev_of(g) for g in _played}, key=str.lower)
+    _q = st.text_input("🔎 Search for an opponent", placeholder="e.g. Lobos, Nightrydas, Cocodrilos").strip().lower()
+    _sel_ev = st.pills("Event", _events, selection_mode="multi", default=_events, key="opp_events",
+                       help="Show only games from these events. USSSA tournaments are under UTRIP (USSSA).")
+    _games_ev = [g for g in _played if _ev_of(g) in (_sel_ev or [])]
+
+    # one row per opponent; names are grouped regardless of capitalization (Lobos = LOBOS)
+    _opp_name, _opp_games = {}, {}
+    for g in sorted(_games_ev, key=lambda g: (g["date"], g["game_id"])):
+        k = g["opponent"].strip().lower()
+        _opp_name[k] = g["opponent"].strip()  # newest spelling wins
+        _opp_games.setdefault(k, []).append(g)
+    _keys = [k for k in _opp_games if _q in k]
+
+    if not _sel_ev:
+        st.info("Pick at least one event above.")
+    elif not _keys:
+        st.info("No opponent matches that search in the selected events." if _q else "No games in the selected events.")
+    else:
+        def _rec(gs):
+            w, l, t = (sum(g["result"] == r for g in gs) for r in ("W", "L", "T"))
+            return f"{w}-{l}" + (f"-{t}" if t else "")
+        _rows = []
+        for k in _keys:
+            gs = _opp_games[k]
+            rs, ra = sum(g["team_runs"] or 0 for g in gs), sum(g["opp_runs"] or 0 for g in gs)
+            _rows.append({"Opponent": _opp_name[k], "Games": len(gs), "Record": _rec(gs),
+                          "Runs for": rs, "Runs against": ra, "Run diff": rs - ra,
+                          "Events": ", ".join(sorted({_ev_of(g) for g in gs}, key=str.lower)),
+                          "Last played": gs[-1]["date"]})
+        _tbl = pd.DataFrame(_rows).sort_values(["Games", "Last played"], ascending=False)
+        st.markdown(f"##### {len(_tbl)} opponent{'s' if len(_tbl) != 1 else ''}")
+        st.dataframe(_tbl, hide_index=True, use_container_width=True,
+                     column_config={"Run diff": st.column_config.NumberColumn(format="%+d")})
+
+        _order = _tbl["Opponent"].tolist()
+        _pick = st.selectbox("See every game against", _order, key=f"opp_pick_{_q}")
+        _pg = _opp_games[_pick.lower()]
+        _rs, _ra = sum(g["team_runs"] or 0 for g in _pg), sum(g["opp_runs"] or 0 for g in _pg)
+        _w, _l = sum(g["result"] == "W" for g in _pg), sum(g["result"] == "L" for g in _pg)
+        _cls = "green" if _w > _l else ("red" if _l > _w else "")
+        st.markdown(
+            f'<div class="badges" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px">'
+            f'<span class="badge {_cls}">{_rec(_pg)} vs {_pick}</span>'
+            f'<span class="badge">{len(_pg)} game{"s" if len(_pg) != 1 else ""}</span>'
+            f'<span class="badge">Runs {_rs}-{_ra}</span>'
+            f'<span class="badge">Run diff {_rs - _ra:+d}</span></div>', unsafe_allow_html=True)
+        st.dataframe(pd.DataFrame([{
+            "Date": g["date"], "Result": g["result"], "Score": f'{g["team_runs"]}-{g["opp_runs"]}',
+            "Home/Away": g.get("home_away") or "—", "Event": _ev_of(g),
+            "Tournament": _tname.get(g.get("tournament_id"), "—"), "Stage": g.get("stage") or "—",
+            "Place": " · ".join(x for x in (g.get("location"), g.get("field")) if x) or "—",
+        } for g in reversed(_pg)]), hide_index=True, use_container_width=True)
+
+        _vs = build_per_game_df(_pg, walks_as_hits)
+        if not _vs.empty:
+            st.markdown(f"##### Our hitting vs {_pick}")
+            _vt = season_totals(_vs, walks_as_hits).sort_values(["OPS", "H"], ascending=False)
+            _cols = [c for c in ["player", "G", "AB", "H", "2B", "3B", "HR", "BB", "R", "RBI", "AVG", "OBP", "SLG", "OPS"]
+                     if c in _vt.columns]
+            st.dataframe(_vt[_cols].rename(columns={"player": "Player"}),
+                         column_config=_fmt3(["AVG", "OBP", "SLG", "OPS"]), hide_index=True, use_container_width=True)
 
 elif page == "📸 Photos":
     st.markdown("## 📸 Photos")
