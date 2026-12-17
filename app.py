@@ -1547,9 +1547,26 @@ if page == "📊 Dashboard":
             sort_opts = sorted((c for c in cols if c != "player"), key=str.lower)
             _def_sort = sort_opts.index("OPS") if "OPS" in sort_opts else 0
             sort_by = st.selectbox("Sort by", sort_opts, index=_def_sort)
-            render_stats_table(
-                totals[cols].sort_values(sort_by, ascending=False).reset_index(drop=True)
-            )
+
+            # filter by playing time; keys follow the selection so the sliders reset when the range changes
+            _fkey = f"{active_event}_{active_tournament_id}"
+            _max_ab, _max_g = int(totals["AB"].max()), int(totals["G"].max())
+            _qual_ab = min(qual_min_ab(len(games)), _max_ab)
+            _qual_only = st.toggle(f"Qualified hitters only ({_qual_ab}+ AB)", key=f"tbl_qual_{_fkey}",
+                                   help=f"{QUAL_AB_PER_GAME:g} at-bats per team game in this selection, "
+                                        "the same bar used for rankings and the player card.")
+            _f1, _f2 = st.columns(2)
+            _min_ab = _f1.slider("Min at-bats", 0, max(_max_ab, 1), _qual_ab if _qual_only else 0,
+                                 key=f"tbl_min_ab_{_fkey}_{_qual_only}", disabled=_qual_only)
+            _min_g = _f2.slider("Min games", 0, max(_max_g, 1), 0, key=f"tbl_min_g_{_fkey}")
+            _shown = totals[(totals["AB"] >= _min_ab) & (totals["G"] >= _min_g)]
+            st.caption(f"Showing {len(_shown)} of {len(totals)} players.")
+            if _shown.empty:
+                st.info("No players meet those minimums. Lower them to see more.")
+            else:
+                render_stats_table(
+                    _shown[cols].sort_values(sort_by, ascending=False).reset_index(drop=True)
+                )
 
     with tab_log:
         glog = pd.DataFrame([{
