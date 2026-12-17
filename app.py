@@ -252,6 +252,13 @@ CSS = """
 .award-row .md { width: 22px; text-align: center; }
 .award-row .nm { flex: 1; font-weight: 600; }
 .award-row .vl { font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.9; }
+.opp-games { margin: 2px 0 14px; }
+.opp-game { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.07); }
+.opp-game .res { width: 22px; flex: 0 0 22px; font-weight: 800; font-size: 15px; }
+.opp-game .res.W { color: #8ee8a8; } .opp-game .res.L { color: #ff8a8a; }
+.opp-game .top { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.opp-game .sub { font-size: 12px; opacity: 0.65; margin-top: 2px; line-height: 1.35; }
 .pcard-hint { font-size: 12px; opacity: 0.55; margin-top: 8px; }
 .recent { margin: 4px 0 8px; }
 .recent .title { font-size: 12px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
@@ -418,6 +425,8 @@ LIGHT_CSS = """
 .kpi-card .hint  { color:rgba(0,0,0,0.38)!important }
 .kpi-card .value.win  { color:#1a7a3a!important }
 .trophy { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.08)!important }
+.opp-game { border-color:rgba(0,0,0,0.08)!important }
+.opp-game .res.W { color:#1a7a3a!important } .opp-game .res.L { color:#a02020!important }
 .award-card { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.08)!important }
 .trophy.p1 { --medal:#b8860b } .trophy.p2 { --medal:#6b7280 } .trophy.p3 { --medal:#a0522d }
 .trophy-sum .pill { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.1)!important }
@@ -3412,18 +3421,45 @@ elif page == "🆚 Opponents":
         def _rec(gs):
             w, l, t = (sum(g["result"] == r for g in gs) for r in ("W", "L", "T"))
             return f"{w}-{l}" + (f"-{t}" if t else "")
+
+        def _win_pct(gs):  # ties count as half a win
+            return round(100 * (sum(g["result"] == "W" for g in gs) + 0.5 * sum(g["result"] == "T" for g in gs)) / len(gs))
+
         _rows = []
         for k in _keys:
             gs = _opp_games[k]
             rs, ra = sum(g["team_runs"] or 0 for g in gs), sum(g["opp_runs"] or 0 for g in gs)
-            _rows.append({"Opponent": _opp_name[k], "Games": len(gs), "Record": _rec(gs),
-                          "Runs for": rs, "Runs against": ra, "Run diff": rs - ra,
+            _rows.append({"Opponent": _opp_name[k], "GP": len(gs), "W-L": _rec(gs), "Win %": _win_pct(gs),
+                          "Diff": rs - ra, "Runs": f"{rs}-{ra}",
                           "Events": ", ".join(sorted({_ev_of(g) for g in gs}, key=str.lower)),
-                          "Last played": gs[-1]["date"]})
-        _tbl = pd.DataFrame(_rows).sort_values(["Games", "Last played"], ascending=False)
+                          "Last": gs[-1]["date"]})
+        _sorts = {
+            "Most games played": (["GP", "Last"], [False, False]),
+            "Best win %": (["Win %", "GP"], [False, False]),
+            "Worst win %": (["Win %", "GP"], [True, False]),
+            "Best run diff": (["Diff"], [False]),
+            "Worst run diff": (["Diff"], [True]),
+            "Most recent": (["Last"], [False]),
+            "Name (A-Z)": (["_name"], [True]),
+        }
+        _sort = st.selectbox("Sort by", list(_sorts), key="opp_sort")
+        _tbl = pd.DataFrame(_rows)
+        _tbl["_name"] = _tbl["Opponent"].str.lower()
+        _by, _asc = _sorts[_sort]
+        _tbl = _tbl.sort_values(_by, ascending=_asc, kind="stable").drop(columns="_name")
+        _tbl["Last"] = pd.to_datetime(_tbl["Last"]).dt.strftime("%m/%d/%y")
         st.markdown(f"##### {len(_tbl)} opponent{'s' if len(_tbl) != 1 else ''}")
-        st.dataframe(_tbl, hide_index=True, use_container_width=True,
-                     column_config={"Run diff": st.column_config.NumberColumn(format="%+d")})
+        st.dataframe(_tbl, hide_index=True, use_container_width=True, column_config={
+            # pixel widths keep the key columns on a phone screen; the rest scroll sideways
+            "Opponent": st.column_config.TextColumn(width=110, pinned=True),
+            "GP": st.column_config.NumberColumn(width=36, help="Games played"),
+            "W-L": st.column_config.TextColumn(width=44),
+            "Win %": st.column_config.NumberColumn(width=56, format="%d%%"),
+            "Diff": st.column_config.NumberColumn(width=46, format="%+d", help="Run differential"),
+            "Runs": st.column_config.TextColumn(width=60, help="Runs for - runs against"),
+            "Events": st.column_config.TextColumn(width=150),
+            "Last": st.column_config.TextColumn(width=70, help="Last played"),
+        })
 
         _order = _tbl["Opponent"].tolist()
         _pick = st.selectbox("See every game against", _order, key=f"opp_pick_{_q}")
@@ -3434,24 +3470,38 @@ elif page == "🆚 Opponents":
         st.markdown(
             f'<div class="badges" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px">'
             f'<span class="badge {_cls}">{_rec(_pg)} vs {_pick}</span>'
-            f'<span class="badge">{len(_pg)} game{"s" if len(_pg) != 1 else ""}</span>'
-            f'<span class="badge">Runs {_rs}-{_ra}</span>'
-            f'<span class="badge">Run diff {_rs - _ra:+d}</span></div>', unsafe_allow_html=True)
-        st.dataframe(pd.DataFrame([{
-            "Date": g["date"], "Result": g["result"], "Score": f'{g["team_runs"]}-{g["opp_runs"]}',
-            "Home/Away": g.get("home_away") or "—", "Event": _ev_of(g),
-            "Tournament": _tname.get(g.get("tournament_id"), "—"), "Stage": g.get("stage") or "—",
-            "Place": " · ".join(x for x in (g.get("location"), g.get("field")) if x) or "—",
-        } for g in reversed(_pg)]), hide_index=True, use_container_width=True)
+            f'<span class="badge">{_win_pct(_pg)}% wins</span>'
+            f'<span class="badge">Runs {_rs}-{_ra} ({_rs - _ra:+d})</span></div>', unsafe_allow_html=True)
+
+        # one compact two-line row per game, so it fits a phone without sideways scrolling
+        from html import escape as _esc
+        _gl = ""
+        for g in reversed(_pg):
+            _ha = {"Home": "vs", "Away": "@"}.get(g.get("home_away"), "vs")
+            _bits = [pd.Timestamp(g["date"]).strftime("%b %-d, %Y"), _tname.get(g.get("tournament_id"), _ev_of(g))]
+            _bits += [x for x in (g.get("stage"), " · ".join(y for y in (g.get("location"), g.get("field")) if y)) if x]
+            _gl += (f'<div class="opp-game"><span class="res {g["result"]}">{g["result"]}</span>'
+                    f'<div class="body"><div class="top">{g["team_runs"]}-{g["opp_runs"]} {_ha} {_esc(g["opponent"])}</div>'
+                    f'<div class="sub">{_esc(" · ".join(_bits))}</div></div></div>')
+        st.markdown(f'<div class="opp-games">{_gl}</div>', unsafe_allow_html=True)
 
         _vs = build_per_game_df(_pg, walks_as_hits)
         if not _vs.empty:
             st.markdown(f"##### Our hitting vs {_pick}")
             _vt = season_totals(_vs, walks_as_hits).sort_values(["OPS", "H"], ascending=False)
-            _cols = [c for c in ["player", "G", "AB", "H", "2B", "3B", "HR", "BB", "R", "RBI", "AVG", "OBP", "SLG", "OPS"]
-                     if c in _vt.columns]
-            st.dataframe(_vt[_cols].rename(columns={"player": "Player"}),
-                         column_config=_fmt3(["AVG", "OBP", "SLG", "OPS"]), hide_index=True, use_container_width=True)
+            # key stats fit on a phone screen; swipe right for hit types and the rest
+            _want = ["player", "AB", "H", "HR", "RBI", "AVG", "OBP", "OPS",
+                     "1B", "2B", "3B", "HR_OTF", "HR_ITP", "SLG", "BB", "SF", "R", "G"]
+            _cfg = {c: st.column_config.NumberColumn(width=30) for c in _want if c != "player"}
+            _cfg.update({c: st.column_config.NumberColumn(width=48, format="%.3f") for c in ("AVG", "OBP", "SLG", "OPS")})
+            _cfg["RBI"] = st.column_config.NumberColumn(width=36)
+            _cfg["HR_OTF"] = st.column_config.NumberColumn("OTF", width=40, help="Home runs over the fence")
+            _cfg["HR_ITP"] = st.column_config.NumberColumn("ITP", width=40, help="Inside-the-park home runs")
+            _cfg["SF"] = st.column_config.NumberColumn(width=36, help="Sac flies")
+            _cfg["G"] = st.column_config.NumberColumn(width=36, help="Games")
+            _cfg["Player"] = st.column_config.TextColumn(width=80, pinned=True)
+            st.dataframe(_vt[[c for c in _want if c in _vt.columns]].rename(columns={"player": "Player"}),
+                         column_config=_cfg, hide_index=True, use_container_width=True)
 
 elif page == "📸 Photos":
     st.markdown("## 📸 Photos")
