@@ -276,11 +276,12 @@ CSS = """
   position: sticky; right: 0; z-index: 1; }
 .sum-table th.avg { position: sticky; right: 0; z-index: 2; background: #8f3d6e; }
 .sum-table td.na { opacity: 0.35; }
+.sum-table td.rate { font-weight: 700; background: rgba(232,120,159,0.10) !important; }
 .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .sum-card { border: 1px solid rgba(232,120,159,0.25); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); }
 .sum-card h4 { margin: 0; padding: 8px 12px; text-align: center; color: #fff; font-size: 16px; font-weight: 800;
   background: linear-gradient(180deg, #c2557f, #8f3d6e); }
-.sum-tiles { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; padding: 10px; }
+.sum-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
 .sum-tile { border-radius: 10px; padding: 8px 6px; text-align: center; background: rgba(255,255,255,0.05); }
 .sum-tile .k { font-size: 11px; font-weight: 700; opacity: 0.75; }
 .sum-tile .v { font-size: 28px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -1823,9 +1824,15 @@ if page == "📊 Dashboard":
             for pl, by_g in _players.items():
                 h = sum(_h(s_) for s_ in by_g.values()); ab = sum(s_["AB"] for s_ in by_g.values())
                 hr = sum(s_["HR_OTF"] + s_["HR_ITP"] for s_ in by_g.values()); rbi = sum(s_["RBI"] for s_ in by_g.values())
-                _rows.append({"pl": pl, "by_g": by_g, "H": h, "AB": ab, "HR": hr, "RBI": rbi, "avg": h / ab if ab else -1})
+                _sum = {k: sum(s_[k] for s_ in by_g.values()) for k in ("AB", "1B", "2B", "3B", "HR_OTF", "HR_ITP", "BB", "SF")}
+                _d = add_derived(pd.DataFrame([_sum]), walks_as_hits).iloc[0]
+                _rows.append({"pl": pl, "by_g": by_g, "H": h, "AB": ab, "HR": hr, "RBI": rbi, "avg": h / ab if ab else -1,
+                              "OBP": _d["OBP"], "SLG": _d["SLG"], "OPS": _d["OPS"],
+                              "PA": ab + (0 if walks_as_hits else _sum["BB"]) + _sum["SF"]})
             _rows.sort(key=lambda r: (-r["avg"], -r["H"], r["pl"].lower()))
 
+            _rate_cols = ["SLG", "OPS"] if walks_as_hits else ["OBP", "SLG", "OPS"]
+            _fmt_rate = lambda v, ok: (f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}") if ok else "—"
             _head = "".join(
                 f'<th>Game {i + 1}<span class="opp">{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
                 f'{"vs" if g.get("home_away") != "Away" else "@"} {_esc(g["opponent"])}</span></th>'
@@ -1836,13 +1843,19 @@ if page == "📊 Dashboard":
                     (f'<td>{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}</td>' if i in r["by_g"] else '<td class="na">—</td>')
                     for i in range(len(_tg)))
                 _body += (f'<tr><td class="rk">{rk}</td><td class="pl">{_esc(r["pl"])}</td>{cells}'
-                          f'<td class="tot">{r["H"]} / {r["AB"]}</td><td class="avg">{_fmt_avg(r["H"], r["AB"])}</td></tr>')
+                          f'<td class="tot">{r["H"]} / {r["AB"]}</td>'
+                          + "".join(f'<td class="rate">{_fmt_rate(r[c], r["AB"] if c == "SLG" else r["PA"] if c == "OBP" else r["AB"])}</td>'
+                                    for c in _rate_cols)
+                          + f'<td class="avg">{_fmt_avg(r["H"], r["AB"])}</td></tr>')
             st.markdown(f'<div class="sum-wrap"><table class="sum-table"><thead><tr><th class="rk">#</th>'
-                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th><th class="avg">AVG</th></tr></thead>'
+                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th>{"".join(f"<th>{c}</th>" for c in _rate_cols)}<th class="avg">AVG</th></tr></thead>'
                         f'<tbody>{_body}</tbody></table></div>', unsafe_allow_html=True)
 
             # team totals and per game
             _tH, _tAB = sum(r["H"] for r in _rows), sum(r["AB"] for r in _rows)
+            _tsum = {k: sum(s_[k] for r in _rows for s_ in r["by_g"].values())
+                     for k in ("AB", "1B", "2B", "3B", "HR_OTF", "HR_ITP", "BB", "SF")}
+            _td = add_derived(pd.DataFrame([_tsum]), walks_as_hits).iloc[0]
             _gstats = []
             for i, g in enumerate(_tg):
                 h = sum(_h(r["by_g"][i]) for r in _rows if i in r["by_g"]); ab = sum(r["by_g"][i]["AB"] for r in _rows if i in r["by_g"])
@@ -1878,7 +1891,9 @@ if page == "📊 Dashboard":
                 '<div class="sum-cards">'
                 '<div class="sum-card"><h4>Team Summary</h4><div class="sum-tiles">'
                 f'<div class="sum-tile hi"><div class="k">Team AVG</div><div class="v">{_fmt_avg(_tH, _tAB)}</div></div>'
-                f'<div class="sum-tile"><div class="k">Total Hits</div><div class="v">{_tH}</div></div>'
+                + "".join(f'<div class="sum-tile"><div class="k">Team {c}</div><div class="v">{_fmt_rate(_td[c], _tAB)}</div></div>'
+                          for c in _rate_cols)
+                + f'<div class="sum-tile"><div class="k">Total Hits</div><div class="v">{_tH}</div></div>'
                 f'<div class="sum-tile"><div class="k">Total At-Bats</div><div class="v">{_tAB}</div></div></div></div>'
                 '<div class="sum-card"><h4>Team AVG by Game</h4><table class="sum-mini"><tr><th>Game</th><th>Hits / AB</th>'
                 f'<th>AVG</th></tr>{_gm}</table></div>'
