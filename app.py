@@ -623,6 +623,12 @@ def _card_media(key: str, _d: dict) -> tuple:
     front, back = card_export.render_front(d), card_export.render_back(d)
     return card_export.make_gif(front, back), card_export.make_mp4(front, back)
 
+@st.cache_data(show_spinner=False, max_entries=16)
+def _summary_png(key: str) -> bytes:
+    """PNG of a tournament summary; `key` is the JSON of everything drawn."""
+    import summary_export
+    return summary_export.render_summary_png(json.loads(key))
+
 def _player_card_html(name: str, positions: str, team: str, scope: str, row, streaks: dict, leads: list,
                       ranks: dict, qual_note: str, number: str = "") -> str:
     """Two-sided player card: photo on the front, stats on the back. Tapping the card flips it.
@@ -1827,11 +1833,13 @@ if page == "📊 Dashboard":
                 _sum = {k: sum(s_[k] for s_ in by_g.values()) for k in ("AB", "1B", "2B", "3B", "HR_OTF", "HR_ITP", "BB", "SF")}
                 _d = add_derived(pd.DataFrame([_sum]), walks_as_hits).iloc[0]
                 _rows.append({"pl": pl, "by_g": by_g, "H": h, "AB": ab, "HR": hr, "RBI": rbi, "avg": h / ab if ab else -1,
+                              "XBH": _sum["2B"] + _sum["3B"] + hr, "R": sum(s_["R"] for s_ in by_g.values()),
                               "OBP": _d["OBP"], "SLG": _d["SLG"], "OPS": _d["OPS"],
                               "PA": ab + (0 if walks_as_hits else _sum["BB"]) + _sum["SF"]})
             _rows.sort(key=lambda r: (-r["avg"], -r["H"], r["pl"].lower()))
 
             _rate_cols = ["SLG", "OPS"] if walks_as_hits else ["OBP", "SLG", "OPS"]
+            _count_cols = ["XBH", "HR", "RBI", "R"]
             _fmt_rate = lambda v, ok: (f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}") if ok else "—"
             _head = "".join(
                 f'<th>Game {i + 1}<span class="opp">{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
@@ -1844,11 +1852,12 @@ if page == "📊 Dashboard":
                     for i in range(len(_tg)))
                 _body += (f'<tr><td class="rk">{rk}</td><td class="pl">{_esc(r["pl"])}</td>{cells}'
                           f'<td class="tot">{r["H"]} / {r["AB"]}</td>'
+                          + "".join(f'<td>{r[c]}</td>' for c in _count_cols)
                           + "".join(f'<td class="rate">{_fmt_rate(r[c], r["AB"] if c == "SLG" else r["PA"] if c == "OBP" else r["AB"])}</td>'
                                     for c in _rate_cols)
                           + f'<td class="avg">{_fmt_avg(r["H"], r["AB"])}</td></tr>')
             st.markdown(f'<div class="sum-wrap"><table class="sum-table"><thead><tr><th class="rk">#</th>'
-                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th>{"".join(f"<th>{c}</th>" for c in _rate_cols)}<th class="avg">AVG</th></tr></thead>'
+                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th>{"".join(f"<th>{c}</th>" for c in _count_cols + _rate_cols)}<th class="avg">AVG</th></tr></thead>'
                         f'<tbody>{_body}</tbody></table></div>', unsafe_allow_html=True)
 
             # team totals and per game
@@ -1903,6 +1912,41 @@ if page == "📊 Dashboard":
                        f"({QUAL_AB_PER_GAME:g} per game). "
                        + ("Walks count as hits (sidebar setting)." if walks_as_hits else
                           "Walks don't count as hits or at-bats; turn on \"Walks count as hits\" in the sidebar to count them."))
+
+            # the whole summary as one image: every column, no scrolling, ready to share
+            import html as _html
+            _tobj = next(t for t in _t_with_games if t["id"] == _sel)
+            _tw, _tl = sum(g["result"] == "W" for g in _tg), sum(g["result"] == "L" for g in _tg)
+            _dates = sorted({g["date"] for g in _tg})
+            _span = pd.Timestamp(_dates[0]).strftime("%b %-d") + (
+                "" if len(_dates) == 1 else " – " + pd.Timestamp(_dates[-1]).strftime("%b %-d")) + pd.Timestamp(_dates[-1]).strftime(", %Y")
+            _export = {
+                "title": f"{active_team_name} · {_tobj['name']}",
+                "subtitle": " · ".join(x for x in (f"Record {_tw}-{_tl}", _tobj.get("finish"), _tobj.get("location"), _span) if x),
+                "game_heads": [(f"Game {i + 1}", f'{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
+                                f'{"vs" if g.get("home_away") != "Away" else "@"} {g["opponent"]}') for i, g in enumerate(_tg)],
+                "cols": _count_cols, "rate_cols": _rate_cols,
+                "rows": [{"rank": rk, "name": r["pl"],
+                          "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—" for i in range(len(_tg))],
+                          "h_ab": f'{r["H"]}/{r["AB"]}', "cols": [str(r[c]) for c in _count_cols],
+                          "rates": [_fmt_rate(r[c], r["PA"] if c == "OBP" else r["AB"]) for c in _rate_cols],
+                          "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
+                "tiles": [("Team AVG", _fmt_avg(_tH, _tAB), True)]
+                         + [(f"Team {c}", _fmt_rate(_td[c], _tAB), False) for c in _rate_cols]
+                         + [("Total Hits", _tH, False), ("Total At-Bats", _tAB, False)],
+                "by_game": [(f"Game {i + 1}", f"{h} / {ab}", _fmt_avg(h, ab), bool(_best and i == _best[0]))
+                            for i, h, ab, _ in _gstats],
+                "leaders": [(lab, _html.unescape(val)) for _, lab, val in _leads],
+                "note": ("Hits-at-bats per game. Walks count as hits." if walks_as_hits else
+                         "Hits-at-bats per game. Walks don't count as hits or at-bats.")
+                        + f" Highest AVG needs {_need}+ AB.  reapers-stats.streamlit.app",
+            }
+            _png = _summary_png(json.dumps(_export, default=str))
+            _fname = re.sub(r"[^a-z0-9]+", "-", _tobj["name"].lower()).strip("-") + "-summary.png"
+            st.download_button("📸 Save summary as image", _png, _fname, "image/png", type="primary",
+                               help="One picture with every column and the team cards, ready to send.")
+            with st.expander("Preview the image"):
+                st.image(_png, use_container_width=True)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PAGE: ROSTER
