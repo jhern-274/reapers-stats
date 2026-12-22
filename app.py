@@ -259,6 +259,46 @@ CSS = """
 .opp-game .res.W { color: #8ee8a8; } .opp-game .res.L { color: #ff8a8a; }
 .opp-game .top { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .opp-game .sub { font-size: 12px; opacity: 0.65; margin-top: 2px; line-height: 1.35; }
+.sum-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(232,120,159,0.25); margin: 6px 0 16px; }
+.sum-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sum-table th { background: linear-gradient(180deg, #c2557f, #8f3d6e); color: #fff; font-weight: 800; padding: 8px 10px;
+  text-align: center; white-space: nowrap; position: sticky; top: 0; }
+.sum-table th .opp { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; white-space: normal;
+  max-width: 92px; margin: 2px auto 0; line-height: 1.2; }
+.sum-table td { padding: 7px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sum-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+.sum-table .rk { width: 26px; opacity: 0.7; }
+.sum-table .pl { text-align: left; font-weight: 700; position: sticky; left: 0; background: #1e2330; z-index: 1; }
+.sum-table tr:nth-child(even) td.pl { background: #232838; }
+.sum-table th.pl { z-index: 2; text-align: left; background: #a74876; }
+.sum-table .tot { font-weight: 700; }
+.sum-table td.avg { background: linear-gradient(180deg, #c2557f, #a74876) !important; color: #fff; font-weight: 800; font-size: 15px;
+  position: sticky; right: 0; z-index: 1; }
+.sum-table th.avg { position: sticky; right: 0; z-index: 2; background: #8f3d6e; }
+.sum-table td.na { opacity: 0.35; }
+.sum-table td.rate { font-weight: 700; background: rgba(232,120,159,0.10) !important; }
+.sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.sum-card { border: 1px solid rgba(232,120,159,0.25); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); }
+.sum-card h4 { margin: 0; padding: 8px 12px; text-align: center; color: #fff; font-size: 16px; font-weight: 800;
+  background: linear-gradient(180deg, #c2557f, #8f3d6e); }
+.sum-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+.sum-tile { border-radius: 10px; padding: 8px 6px; text-align: center; background: rgba(255,255,255,0.05); }
+.sum-tile .k { font-size: 11px; font-weight: 700; opacity: 0.75; }
+.sum-tile .v { font-size: 28px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sum-tile.hi { background: linear-gradient(180deg, #c2557f, #8f3d6e); color: #fff; }
+.sum-tile.hi .k { opacity: 0.9; }
+.sum-mini { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sum-mini th { font-size: 11px; opacity: 0.65; font-weight: 700; padding: 6px 8px; }
+.sum-mini td { padding: 6px 8px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); }
+.sum-mini td:first-child { text-align: left; }
+.sum-mini tr.best td { background: rgba(80,200,120,0.18); font-weight: 800; }
+.sum-lead { padding: 6px 12px 10px; }
+.sum-lead .row { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sum-lead .row:last-child { border-bottom: none; }
+.sum-lead .ic { width: 22px; text-align: center; }
+.sum-lead .lab { flex: 1; font-weight: 700; }
+.sum-lead .val { font-weight: 600; text-align: right; }
 .pcard-hint { font-size: 12px; opacity: 0.55; margin-top: 8px; }
 .recent { margin: 4px 0 8px; }
 .recent .title { font-size: 12px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
@@ -428,6 +468,11 @@ LIGHT_CSS = """
 .opp-game { border-color:rgba(0,0,0,0.08)!important }
 .opp-game .res.W { color:#1a7a3a!important } .opp-game .res.L { color:#a02020!important }
 .award-card { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.08)!important }
+.sum-table .pl { background:#ffffff!important; color:#1a1a1a!important }
+.sum-table tr:nth-child(even) td.pl { background:#f3f3f6!important }
+.sum-table td { color:#1a1a1a; border-color:rgba(0,0,0,0.06)!important }
+.sum-table td.avg { color:#ffffff!important }
+.sum-card, .sum-tile:not(.hi) { background:#ffffff!important; color:#1a1a1a!important }
 .trophy.p1 { --medal:#b8860b } .trophy.p2 { --medal:#6b7280 } .trophy.p3 { --medal:#a0522d }
 .trophy-sum .pill { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.1)!important }
 .kpi-card .value.loss { color:#a02020!important }
@@ -577,6 +622,18 @@ def _card_media(key: str, _d: dict) -> tuple:
     d["logo"] = Image.open(d["logo"]) if d.get("logo") else None
     front, back = card_export.render_front(d), card_export.render_back(d)
     return card_export.make_gif(front, back), card_export.make_mp4(front, back)
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _summary_png(key: str) -> bytes:
+    """PNG of a tournament summary; `key` is the JSON of everything drawn."""
+    import summary_export
+    return summary_export.render_summary_png(json.loads(key))
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _story_png(key: str) -> bytes:
+    """9:16 Instagram story PNG of a tournament summary; `key` is the JSON of everything drawn."""
+    import summary_export
+    return summary_export.render_story_png(json.loads(key))
 
 def _player_card_html(name: str, positions: str, team: str, scope: str, row, streaks: dict, leads: list,
                       ranks: dict, qual_note: str, number: str = "") -> str:
@@ -1359,8 +1416,9 @@ if page == "📊 Dashboard":
             unsafe_allow_html=True,
         )
 
-    tab_ovr, tab_lead, tab_cmp, tab_tbl, tab_log, tab_player, tab_awards = st.tabs(
-        ["📈 Overview", "🏆 Leaders", "⚔️ Compare", "📊 Stats Table", "🗓️ Game Log", "👤 Player", "🎖️ Awards"]
+    tab_ovr, tab_lead, tab_cmp, tab_tbl, tab_log, tab_player, tab_awards, tab_sum = st.tabs(
+        ["📈 Overview", "🏆 Leaders", "⚔️ Compare", "📊 Stats Table", "🗓️ Game Log", "👤 Player", "🎖️ Awards",
+         "🧾 Summary"]
     )
 
     with tab_ovr:
@@ -1746,6 +1804,182 @@ if page == "📊 Dashboard":
             st.caption(f"Top 3 on the team in each category for this tournament. AVG, OBP, SLG and OPS need "
                        f"{QUAL_AB_PER_GAME:g} at-bats per game played in the tournament; counting stats are open "
                        "to everyone. Ties share a medal. Each player's trophies are in their Trophy case on My Stats.")
+
+    with tab_sum:
+        # Tournament summary: each player's hits/at-bats game by game, team totals and leaders
+        _t_with_games = [t for t in _chrono(tournaments) if any(g.get("tournament_id") == t["id"] for g in all_games)]
+        if not _t_with_games:
+            st.info("No tournament games yet.")
+        else:
+            from html import escape as _esc
+            _tids = [t["id"] for t in reversed(_t_with_games)]  # newest first
+            _tn = {t["id"]: t["name"] for t in _t_with_games}
+            _side = (active_tournament_id, active_event)
+            if st.session_state.get("_sum_side") != _side or st.session_state.get("sum_tourn") not in _tids:
+                st.session_state["_sum_side"] = _side
+                _in_event = [t for t in _tids if active_event is None or _tid_event.get(t) == active_event]
+                st.session_state["sum_tourn"] = (active_tournament_id if active_tournament_id in _tids
+                                                 else (_in_event or _tids)[0])
+            _sel = st.selectbox("Tournament", _tids, format_func=_tn.get, key="sum_tourn")
+            _tg = sorted((g for g in all_games if g.get("tournament_id") == _sel and g.get("result")),
+                         key=lambda g: (g["date"], g["game_id"]))
+            _h = lambda s: s["1B"] + s["2B"] + s["3B"] + s["HR_OTF"] + s["HR_ITP"]
+            _fmt_avg = lambda h, ab: (f"{h / ab:.3f}".lstrip("0") if h < ab else f"{h / ab:.3f}") if ab else "—"
+
+            # per player, per game
+            _players = {}
+            for i, g in enumerate(_tg):
+                for pl in {pa["player"] for pa in g.get("plate_appearances", [])}:
+                    s_ = pas_to_stat_row([pa for pa in g["plate_appearances"] if pa["player"] == pl], walks_as_hits)
+                    _players.setdefault(pl, {})[i] = s_
+            _rows = []
+            for pl, by_g in _players.items():
+                h = sum(_h(s_) for s_ in by_g.values()); ab = sum(s_["AB"] for s_ in by_g.values())
+                hr = sum(s_["HR_OTF"] + s_["HR_ITP"] for s_ in by_g.values()); rbi = sum(s_["RBI"] for s_ in by_g.values())
+                _sum = {k: sum(s_[k] for s_ in by_g.values()) for k in ("AB", "1B", "2B", "3B", "HR_OTF", "HR_ITP", "BB", "SF")}
+                _d = add_derived(pd.DataFrame([_sum]), walks_as_hits).iloc[0]
+                _rows.append({"pl": pl, "by_g": by_g, "H": h, "AB": ab, "HR": hr, "RBI": rbi, "avg": h / ab if ab else -1,
+                              "XBH": _sum["2B"] + _sum["3B"] + hr, "R": sum(s_["R"] for s_ in by_g.values()),
+                              "OBP": _d["OBP"], "SLG": _d["SLG"], "OPS": _d["OPS"],
+                              "PA": ab + (0 if walks_as_hits else _sum["BB"]) + _sum["SF"]})
+            _rows.sort(key=lambda r: (-r["avg"], -r["H"], r["pl"].lower()))
+
+            _condensed = st.toggle("Condensed view", key="sum_condensed",
+                                   help="Hide the game-by-game columns, XBH, runs and SLG.")
+            _rate_cols = ["SLG", "OPS"] if walks_as_hits else ["OBP", "SLG", "OPS"]
+            _count_cols = ["XBH", "HR", "RBI", "R"]
+            if _condensed:
+                _rate_cols = [c for c in _rate_cols if c != "SLG"]
+                _count_cols = ["HR", "RBI"]
+            _gidx = [] if _condensed else list(range(len(_tg)))  # game columns to show
+            _fmt_rate = lambda v, ok: (f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}") if ok else "—"
+            _head = "".join(
+                f'<th>Game {i + 1}<span class="opp">{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
+                f'{"vs" if g.get("home_away") != "Away" else "@"} {_esc(g["opponent"])}</span></th>'
+                for i, g in enumerate(_tg) if i in _gidx)
+            _body = ""
+            for rk, r in enumerate(_rows, 1):
+                cells = "".join(
+                    (f'<td>{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}</td>' if i in r["by_g"] else '<td class="na">—</td>')
+                    for i in _gidx)
+                _body += (f'<tr><td class="rk">{rk}</td><td class="pl">{_esc(r["pl"])}</td>{cells}'
+                          f'<td class="tot">{r["H"]} / {r["AB"]}</td>'
+                          + "".join(f'<td>{r[c]}</td>' for c in _count_cols)
+                          + "".join(f'<td class="rate">{_fmt_rate(r[c], r["AB"] if c == "SLG" else r["PA"] if c == "OBP" else r["AB"])}</td>'
+                                    for c in _rate_cols)
+                          + f'<td class="avg">{_fmt_avg(r["H"], r["AB"])}</td></tr>')
+            st.markdown(f'<div class="sum-wrap"><table class="sum-table"><thead><tr><th class="rk">#</th>'
+                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th>{"".join(f"<th>{c}</th>" for c in _count_cols + _rate_cols)}<th class="avg">AVG</th></tr></thead>'
+                        f'<tbody>{_body}</tbody></table></div>', unsafe_allow_html=True)
+
+            # team totals and per game
+            _tH, _tAB = sum(r["H"] for r in _rows), sum(r["AB"] for r in _rows)
+            _tsum = {k: sum(s_[k] for r in _rows for s_ in r["by_g"].values())
+                     for k in ("AB", "1B", "2B", "3B", "HR_OTF", "HR_ITP", "BB", "SF")}
+            _td = add_derived(pd.DataFrame([_tsum]), walks_as_hits).iloc[0]
+            _gstats = []
+            for i, g in enumerate(_tg):
+                h = sum(_h(r["by_g"][i]) for r in _rows if i in r["by_g"]); ab = sum(r["by_g"][i]["AB"] for r in _rows if i in r["by_g"])
+                _gstats.append((i, h, ab, h / ab if ab else 0))
+            _best = max(_gstats, key=lambda x: x[3]) if _gstats else None
+            _gm = "".join(f'<tr class="{"best" if _best and i == _best[0] else ""}"><td>Game {i + 1}</td>'
+                          f'<td>{h} / {ab}</td><td>{_fmt_avg(h, ab)}</td></tr>' for i, h, ab, _ in _gstats)
+
+            # leaders: AVG among players with enough at-bats in this tournament
+            _need = qual_min_ab(len(_tg))
+            _q = [r for r in _rows if r["AB"] >= _need]
+            def _lead(rows, key, fmt):
+                if not rows:
+                    return "—"
+                top = max(rows, key=key); v = key(top)
+                if v <= 0:
+                    return "—"
+                names = [r["pl"] for r in rows if key(r) == v]
+                return f'{_esc(", ".join(names[:2]))}{" +" + str(len(names) - 2) if len(names) > 2 else ""} – {fmt(top)}'
+            _q_sorted = sorted(_q, key=lambda r: (-r["avg"], -r["H"]))
+            _second = ([r for r in _q_sorted if r["avg"] < _q_sorted[0]["avg"]] or [None])[0] if _q_sorted else None
+            _leads = [
+                ("🏆", "Highest AVG", _lead(_q, lambda r: r["avg"], lambda r: _fmt_avg(r["H"], r["AB"]))),
+                ("🎯", "Most hits", _lead(_rows, lambda r: r["H"], lambda r: str(r["H"]))),
+                ("⭐", "2nd highest AVG", (f'{_esc(_second["pl"])} – {_fmt_avg(_second["H"], _second["AB"])}' if _second else "—")),
+                ("💣", "Most HR", _lead(_rows, lambda r: r["HR"], lambda r: str(r["HR"]))),
+                ("🏃", "Most RBI", _lead(_rows, lambda r: r["RBI"], lambda r: str(r["RBI"]))),
+                ("📈", "Best team game", (f'Game {_best[0] + 1} – {_fmt_avg(_best[1], _best[2])}' if _best else "—")),
+            ]
+            _lead_html = "".join(f'<div class="row"><span class="ic">{ic}</span><span class="lab">{lab}</span>'
+                                 f'<span class="val">{val}</span></div>' for ic, lab, val in _leads)
+            st.markdown(
+                '<div class="sum-cards">'
+                '<div class="sum-card"><h4>Team Summary</h4><div class="sum-tiles">'
+                f'<div class="sum-tile hi"><div class="k">Team AVG</div><div class="v">{_fmt_avg(_tH, _tAB)}</div></div>'
+                + "".join(f'<div class="sum-tile"><div class="k">Team {c}</div><div class="v">{_fmt_rate(_td[c], _tAB)}</div></div>'
+                          for c in _rate_cols)
+                + f'<div class="sum-tile"><div class="k">Total Hits</div><div class="v">{_tH}</div></div>'
+                f'<div class="sum-tile"><div class="k">Total At-Bats</div><div class="v">{_tAB}</div></div></div></div>'
+                '<div class="sum-card"><h4>Team AVG by Game</h4><table class="sum-mini"><tr><th>Game</th><th>Hits / AB</th>'
+                f'<th>AVG</th></tr>{_gm}</table></div>'
+                f'<div class="sum-card"><h4>Tournament Leaders</h4><div class="sum-lead">{_lead_html}</div></div>'
+                '</div>', unsafe_allow_html=True)
+            st.caption(f"Hits / at-bats per game. Highest AVG needs {_need}+ at-bats in this tournament "
+                       f"({QUAL_AB_PER_GAME:g} per game). "
+                       + ("Walks count as hits (sidebar setting)." if walks_as_hits else
+                          "Walks don't count as hits or at-bats; turn on \"Walks count as hits\" in the sidebar to count them."))
+
+            # the whole summary as one image: every column, no scrolling, ready to share
+            import html as _html
+            _tobj = next(t for t in _t_with_games if t["id"] == _sel)
+            _tw, _tl = sum(g["result"] == "W" for g in _tg), sum(g["result"] == "L" for g in _tg)
+            _dates = sorted({g["date"] for g in _tg})
+            _span = pd.Timestamp(_dates[0]).strftime("%b %-d") + (
+                "" if len(_dates) == 1 else " – " + pd.Timestamp(_dates[-1]).strftime("%b %-d")) + pd.Timestamp(_dates[-1]).strftime(", %Y")
+            _export = {
+                "title": f"{active_team_name} · {_tobj['name']}",
+                "subtitle": " · ".join(x for x in (f"Record {_tw}-{_tl}", _tobj.get("finish"), _tobj.get("location"), _span) if x),
+                "game_heads": [(f"Game {i + 1}", f'{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
+                                f'{"vs" if g.get("home_away") != "Away" else "@"} {g["opponent"]}') for i, g in enumerate(_tg) if i in _gidx],
+                "cols": _count_cols, "rate_cols": _rate_cols,
+                "rows": [{"rank": rk, "name": r["pl"],
+                          "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—" for i in _gidx],
+                          "h_ab": f'{r["H"]}/{r["AB"]}', "cols": [str(r[c]) for c in _count_cols],
+                          "rates": [_fmt_rate(r[c], r["PA"] if c == "OBP" else r["AB"]) for c in _rate_cols],
+                          "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
+                "tiles": [("Team AVG", _fmt_avg(_tH, _tAB), True)]
+                         + [(f"Team {c}", _fmt_rate(_td[c], _tAB), False) for c in _rate_cols]
+                         + [("Total Hits", _tH, False), ("Total At-Bats", _tAB, False)],
+                "by_game": [(f"Game {i + 1}", f"{h} / {ab}", _fmt_avg(h, ab), bool(_best and i == _best[0]))
+                            for i, h, ab, _ in _gstats],
+                "leaders": [(lab, _html.unescape(val)) for _, lab, val in _leads],
+                "note": ("Hits-at-bats per game. Walks count as hits." if walks_as_hits else
+                         "Hits-at-bats per game. Walks don't count as hits or at-bats.")
+                        + f" Highest AVG needs {_need}+ AB.  reapers-stats.streamlit.app",
+            }
+            _png = _summary_png(json.dumps(_export, default=str))
+            _fname = (re.sub(r"[^a-z0-9]+", "-", _tobj["name"].lower()).strip("-")
+                      + ("-summary-condensed.png" if _condensed else "-summary.png"))
+            # Instagram story: tall 9:16, always the condensed columns in large type
+            # story table: each game's hits-at-bats, then the tournament H/AB and AVG
+            _story = dict(_export, cols=["HR", "RBI"], rate_cols=["OPS"],
+                          game_heads=[(f"Game {i + 1}", f'{g["result"]} {g["team_runs"]}-{g["opp_runs"]}') for i, g in enumerate(_tg)],
+                          rows=[{"rank": rk, "name": r["pl"],
+                                 "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—"
+                                           for i in range(len(_tg))],
+                                 "h_ab": f'{r["H"]}/{r["AB"]}', "cols": [str(r["HR"]), str(r["RBI"])],
+                                 "rates": [_fmt_rate(r["OPS"], r["AB"])],
+                                 "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
+                          tiles=[("Team AVG", _fmt_avg(_tH, _tAB), True), ("Team OPS", _fmt_rate(_td["OPS"], _tAB), False),
+                                 ("Record", f"{_tw}-{_tl}", False)],
+                          leaders=[x for x in _export["leaders"] if x[0] != "2nd highest AVG"])
+            _story_img = _story_png(json.dumps(_story, default=str))
+            _b1, _b2 = st.columns(2)
+            _b1.download_button("📸 Save summary as image", _png, _fname, "image/png", type="primary",
+                                use_container_width=True,
+                                help="One wide picture with every column and the team cards, ready to send.")
+            _b2.download_button("📱 Save for IG story", _story_img, _fname.replace("-summary", "-story")
+                                .replace("-condensed", ""), "image/png", type="primary", use_container_width=True,
+                                help="Tall 9:16 picture sized for an Instagram story, with large text.")
+            with st.expander("Preview the images"):
+                st.image(_png, caption="Summary image", use_container_width=True)
+                st.image(_story_img, caption="IG story", width=320)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PAGE: ROSTER
