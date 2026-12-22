@@ -218,7 +218,7 @@ def render_story_png(d: dict) -> bytes:
     f_head, f_cell, f_cell_b, f_avg = _font(fs - 2, 800), _font(fs, 500), _font(fs, 700), _font(fs + 2, 900)
 
     tw = x1 - x0
-    fixed = {"#": 0.05, "Player": 0.21} if n_g else {"#": 0.06, "Player": 0.27}
+    fixed = {"#": 0.045, "Player": 0.17} if n_g else {"#": 0.06, "Player": 0.27}
     rest = [h for h in heads if h not in fixed]
     share = (1 - sum(fixed.values())) / len(rest)
     widths = [int(tw * fixed.get(h, share)) for h in heads]
@@ -256,7 +256,10 @@ def render_story_png(d: dict) -> bytes:
             if i == 1:
                 dr.text((x + 14, y + row_h / 2), _fit(v, font, widths[i] - 20), font=font, fill=fill, anchor="lm")
             else:
-                dr.text((x + widths[i] / 2, y + row_h / 2), v, font=font, fill=fill, anchor="mm")
+                f = font
+                while _w(v, f) > widths[i] - 8 and f.size > 14:
+                    f = _font(f.size - 1, 800 if last else 700)
+                dr.text((x + widths[i] / 2, y + row_h / 2), v, font=f, fill=fill, anchor="mm")
             x += widths[i]
         y += row_h
 
