@@ -205,37 +205,45 @@ def render_story_png(d: dict) -> bytes:
     y += 22
 
     # table: size rows to the space left after tiles and leaders
-    heads = ["#", "Player", "H/AB"] + d["cols"] + d["rate_cols"] + ["AVG"]
+    n_g = len(d.get("game_heads") or [])
+    heads = ["#", "Player"] + [f"G{i + 1}" for i in range(n_g)] + ["H/AB"] + d["cols"] + d["rate_cols"] + ["AVG"]
     rows = d["rows"]
     leaders = d["leaders"][:5]
     tiles = d["tiles"][:3]
     bottom_need = 40 + 150 + 30 + 58 + 54 * len(leaders) + 20
     avail = (STORY_H - SAFE_BOTTOM) - y - bottom_need
-    row_h = int(max(40, min(66, avail / (len(rows) + 1))))
+    row_h = int(max(40, min(66, avail / (len(rows) + 1.6 if n_g else len(rows) + 1))))
+    head_h = int(row_h * 1.6) if n_g else row_h
     fs = int(row_h * 0.46)
     f_head, f_cell, f_cell_b, f_avg = _font(fs - 2, 800), _font(fs, 500), _font(fs, 700), _font(fs + 2, 900)
 
     tw = x1 - x0
-    fixed = {"#": 0.06, "Player": 0.27}
+    fixed = {"#": 0.05, "Player": 0.21} if n_g else {"#": 0.06, "Player": 0.27}
     rest = [h for h in heads if h not in fixed]
     share = (1 - sum(fixed.values())) / len(rest)
     widths = [int(tw * fixed.get(h, share)) for h in heads]
     widths[-1] += tw - sum(widths)
 
-    img.paste(_gradient((tw, row_h), [(0, HEAD_TOP), (1, HEAD_BOT)], 180), (x0, y))
+    img.paste(_gradient((tw, head_h), [(0, HEAD_TOP), (1, HEAD_BOT)], 180), (x0, y))
     dr = ImageDraw.Draw(img)
+    f_gsub = _font(max(fs - 8, 14), 600)
     x = x0
     for i, h in enumerate(heads):
         if h == "AVG":
-            dr.rectangle((x, y, x + widths[i], y + row_h), fill=HEAD_BOT)
+            dr.rectangle((x, y, x + widths[i], y + head_h), fill=HEAD_BOT)
         anchor, tx = ("lm", x + 14) if h == "Player" else ("mm", x + widths[i] / 2)
-        dr.text((tx, y + row_h / 2), h, font=f_head, fill=(255, 255, 255), anchor=anchor)
+        if 2 <= i < 2 + n_g:  # game column: "G3" over "W 15-0"
+            sub = " ".join(d["game_heads"][i - 2][1].split(" ")[:2])
+            dr.text((tx, y + head_h * 0.36), h, font=f_head, fill=(255, 255, 255), anchor="mm")
+            dr.text((tx, y + head_h * 0.72), _fit(sub, f_gsub, widths[i] - 6), font=f_gsub, fill=(255, 230, 240), anchor="mm")
+        else:
+            dr.text((tx, y + head_h / 2), h, font=f_head, fill=(255, 255, 255), anchor=anchor)
         x += widths[i]
-    y += row_h
+    y += head_h
     n_rate = len(d["rate_cols"])
     for ri, r in enumerate(rows):
         dr.rectangle((x0, y, x1, y + row_h), fill=ROW_ALT if ri % 2 else PANEL)
-        cells = [str(r["rank"]), r["name"], r["h_ab"]] + r["cols"] + r["rates"] + [r["avg"]]
+        cells = [str(r["rank"]), r["name"]] + (r.get("games") or []) + [r["h_ab"]] + r["cols"] + r["rates"] + [r["avg"]]
         x = x0
         for i, v in enumerate(cells):
             last = i == len(cells) - 1
@@ -243,7 +251,7 @@ def render_story_png(d: dict) -> bytes:
                 dr.rectangle((x, y, x + widths[i], y + row_h), fill=AVG_BG)
             elif i >= len(cells) - 1 - n_rate:
                 dr.rectangle((x, y, x + widths[i], y + row_h), fill=RATE_BG)
-            font = f_avg if last else (f_cell_b if i in (1, 2) or i >= len(cells) - 1 - n_rate else f_cell)
+            font = f_avg if last else (f_cell_b if i in (1, 2 + n_g) or i >= len(cells) - 1 - n_rate else f_cell)
             fill = MUTED if i == 0 or v == "—" else TEXT
             if i == 1:
                 dr.text((x + 14, y + row_h / 2), _fit(v, font, widths[i] - 20), font=font, fill=fill, anchor="lm")

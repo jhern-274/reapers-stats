@@ -1957,11 +1957,13 @@ if page == "📊 Dashboard":
             _fname = (re.sub(r"[^a-z0-9]+", "-", _tobj["name"].lower()).strip("-")
                       + ("-summary-condensed.png" if _condensed else "-summary.png"))
             # Instagram story: tall 9:16, always the condensed columns in large type
-            _s_rate = ["OPS"] if walks_as_hits else ["OBP", "OPS"]
-            _story = dict(_export, cols=["HR", "RBI"], rate_cols=_s_rate, game_heads=[],
-                          rows=[{"rank": rk, "name": r["pl"], "games": [], "h_ab": f'{r["H"]}/{r["AB"]}',
-                                 "cols": [str(r["HR"]), str(r["RBI"])],
-                                 "rates": [_fmt_rate(r[c], r["PA"] if c == "OBP" else r["AB"]) for c in _s_rate],
+            # story table: each game's hits-at-bats, then the tournament H/AB and AVG
+            _story = dict(_export, cols=[], rate_cols=[],
+                          game_heads=[(f"Game {i + 1}", f'{g["result"]} {g["team_runs"]}-{g["opp_runs"]}') for i, g in enumerate(_tg)],
+                          rows=[{"rank": rk, "name": r["pl"],
+                                 "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—"
+                                           for i in range(len(_tg))],
+                                 "h_ab": f'{r["H"]}/{r["AB"]}', "cols": [], "rates": [],
                                  "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
                           tiles=[("Team AVG", _fmt_avg(_tH, _tAB), True), ("Team OPS", _fmt_rate(_td["OPS"], _tAB), False),
                                  ("Record", f"{_tw}-{_tl}", False)],
