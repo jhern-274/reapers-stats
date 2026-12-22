@@ -259,6 +259,45 @@ CSS = """
 .opp-game .res.W { color: #8ee8a8; } .opp-game .res.L { color: #ff8a8a; }
 .opp-game .top { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .opp-game .sub { font-size: 12px; opacity: 0.65; margin-top: 2px; line-height: 1.35; }
+.sum-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(232,120,159,0.25); margin: 6px 0 16px; }
+.sum-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sum-table th { background: linear-gradient(180deg, #c2557f, #8f3d6e); color: #fff; font-weight: 800; padding: 8px 10px;
+  text-align: center; white-space: nowrap; position: sticky; top: 0; }
+.sum-table th .opp { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; white-space: normal;
+  max-width: 92px; margin: 2px auto 0; line-height: 1.2; }
+.sum-table td { padding: 7px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sum-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+.sum-table .rk { width: 26px; opacity: 0.7; }
+.sum-table .pl { text-align: left; font-weight: 700; position: sticky; left: 0; background: #1e2330; z-index: 1; }
+.sum-table tr:nth-child(even) td.pl { background: #232838; }
+.sum-table th.pl { z-index: 2; text-align: left; background: #a74876; }
+.sum-table .tot { font-weight: 700; }
+.sum-table td.avg { background: linear-gradient(180deg, #c2557f, #a74876) !important; color: #fff; font-weight: 800; font-size: 15px;
+  position: sticky; right: 0; z-index: 1; }
+.sum-table th.avg { position: sticky; right: 0; z-index: 2; background: #8f3d6e; }
+.sum-table td.na { opacity: 0.35; }
+.sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.sum-card { border: 1px solid rgba(232,120,159,0.25); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); }
+.sum-card h4 { margin: 0; padding: 8px 12px; text-align: center; color: #fff; font-size: 16px; font-weight: 800;
+  background: linear-gradient(180deg, #c2557f, #8f3d6e); }
+.sum-tiles { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; padding: 10px; }
+.sum-tile { border-radius: 10px; padding: 8px 6px; text-align: center; background: rgba(255,255,255,0.05); }
+.sum-tile .k { font-size: 11px; font-weight: 700; opacity: 0.75; }
+.sum-tile .v { font-size: 28px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sum-tile.hi { background: linear-gradient(180deg, #c2557f, #8f3d6e); color: #fff; }
+.sum-tile.hi .k { opacity: 0.9; }
+.sum-mini { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sum-mini th { font-size: 11px; opacity: 0.65; font-weight: 700; padding: 6px 8px; }
+.sum-mini td { padding: 6px 8px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); }
+.sum-mini td:first-child { text-align: left; }
+.sum-mini tr.best td { background: rgba(80,200,120,0.18); font-weight: 800; }
+.sum-lead { padding: 6px 12px 10px; }
+.sum-lead .row { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sum-lead .row:last-child { border-bottom: none; }
+.sum-lead .ic { width: 22px; text-align: center; }
+.sum-lead .lab { flex: 1; font-weight: 700; }
+.sum-lead .val { font-weight: 600; text-align: right; }
 .pcard-hint { font-size: 12px; opacity: 0.55; margin-top: 8px; }
 .recent { margin: 4px 0 8px; }
 .recent .title { font-size: 12px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
@@ -428,6 +467,11 @@ LIGHT_CSS = """
 .opp-game { border-color:rgba(0,0,0,0.08)!important }
 .opp-game .res.W { color:#1a7a3a!important } .opp-game .res.L { color:#a02020!important }
 .award-card { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.08)!important }
+.sum-table .pl { background:#ffffff!important; color:#1a1a1a!important }
+.sum-table tr:nth-child(even) td.pl { background:#f3f3f6!important }
+.sum-table td { color:#1a1a1a; border-color:rgba(0,0,0,0.06)!important }
+.sum-table td.avg { color:#ffffff!important }
+.sum-card, .sum-tile:not(.hi) { background:#ffffff!important; color:#1a1a1a!important }
 .trophy.p1 { --medal:#b8860b } .trophy.p2 { --medal:#6b7280 } .trophy.p3 { --medal:#a0522d }
 .trophy-sum .pill { background:#ffffff!important; color:#1a1a1a!important; border-color:rgba(0,0,0,0.1)!important }
 .kpi-card .value.loss { color:#a02020!important }
@@ -1359,8 +1403,9 @@ if page == "📊 Dashboard":
             unsafe_allow_html=True,
         )
 
-    tab_ovr, tab_lead, tab_cmp, tab_tbl, tab_log, tab_player, tab_awards = st.tabs(
-        ["📈 Overview", "🏆 Leaders", "⚔️ Compare", "📊 Stats Table", "🗓️ Game Log", "👤 Player", "🎖️ Awards"]
+    tab_ovr, tab_lead, tab_cmp, tab_tbl, tab_log, tab_player, tab_awards, tab_sum = st.tabs(
+        ["📈 Overview", "🏆 Leaders", "⚔️ Compare", "📊 Stats Table", "🗓️ Game Log", "👤 Player", "🎖️ Awards",
+         "🧾 Summary"]
     )
 
     with tab_ovr:
@@ -1746,6 +1791,103 @@ if page == "📊 Dashboard":
             st.caption(f"Top 3 on the team in each category for this tournament. AVG, OBP, SLG and OPS need "
                        f"{QUAL_AB_PER_GAME:g} at-bats per game played in the tournament; counting stats are open "
                        "to everyone. Ties share a medal. Each player's trophies are in their Trophy case on My Stats.")
+
+    with tab_sum:
+        # Tournament summary: each player's hits/at-bats game by game, team totals and leaders
+        _t_with_games = [t for t in _chrono(tournaments) if any(g.get("tournament_id") == t["id"] for g in all_games)]
+        if not _t_with_games:
+            st.info("No tournament games yet.")
+        else:
+            from html import escape as _esc
+            _tids = [t["id"] for t in reversed(_t_with_games)]  # newest first
+            _tn = {t["id"]: t["name"] for t in _t_with_games}
+            _side = (active_tournament_id, active_event)
+            if st.session_state.get("_sum_side") != _side or st.session_state.get("sum_tourn") not in _tids:
+                st.session_state["_sum_side"] = _side
+                _in_event = [t for t in _tids if active_event is None or _tid_event.get(t) == active_event]
+                st.session_state["sum_tourn"] = (active_tournament_id if active_tournament_id in _tids
+                                                 else (_in_event or _tids)[0])
+            _sel = st.selectbox("Tournament", _tids, format_func=_tn.get, key="sum_tourn")
+            _tg = sorted((g for g in all_games if g.get("tournament_id") == _sel and g.get("result")),
+                         key=lambda g: (g["date"], g["game_id"]))
+            _h = lambda s: s["1B"] + s["2B"] + s["3B"] + s["HR_OTF"] + s["HR_ITP"]
+            _fmt_avg = lambda h, ab: (f"{h / ab:.3f}".lstrip("0") if h < ab else f"{h / ab:.3f}") if ab else "—"
+
+            # per player, per game
+            _players = {}
+            for i, g in enumerate(_tg):
+                for pl in {pa["player"] for pa in g.get("plate_appearances", [])}:
+                    s_ = pas_to_stat_row([pa for pa in g["plate_appearances"] if pa["player"] == pl], walks_as_hits)
+                    _players.setdefault(pl, {})[i] = s_
+            _rows = []
+            for pl, by_g in _players.items():
+                h = sum(_h(s_) for s_ in by_g.values()); ab = sum(s_["AB"] for s_ in by_g.values())
+                hr = sum(s_["HR_OTF"] + s_["HR_ITP"] for s_ in by_g.values()); rbi = sum(s_["RBI"] for s_ in by_g.values())
+                _rows.append({"pl": pl, "by_g": by_g, "H": h, "AB": ab, "HR": hr, "RBI": rbi, "avg": h / ab if ab else -1})
+            _rows.sort(key=lambda r: (-r["avg"], -r["H"], r["pl"].lower()))
+
+            _head = "".join(
+                f'<th>Game {i + 1}<span class="opp">{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
+                f'{"vs" if g.get("home_away") != "Away" else "@"} {_esc(g["opponent"])}</span></th>'
+                for i, g in enumerate(_tg))
+            _body = ""
+            for rk, r in enumerate(_rows, 1):
+                cells = "".join(
+                    (f'<td>{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}</td>' if i in r["by_g"] else '<td class="na">—</td>')
+                    for i in range(len(_tg)))
+                _body += (f'<tr><td class="rk">{rk}</td><td class="pl">{_esc(r["pl"])}</td>{cells}'
+                          f'<td class="tot">{r["H"]} / {r["AB"]}</td><td class="avg">{_fmt_avg(r["H"], r["AB"])}</td></tr>')
+            st.markdown(f'<div class="sum-wrap"><table class="sum-table"><thead><tr><th class="rk">#</th>'
+                        f'<th class="pl">Player</th>{_head}<th>Total (H/AB)</th><th class="avg">AVG</th></tr></thead>'
+                        f'<tbody>{_body}</tbody></table></div>', unsafe_allow_html=True)
+
+            # team totals and per game
+            _tH, _tAB = sum(r["H"] for r in _rows), sum(r["AB"] for r in _rows)
+            _gstats = []
+            for i, g in enumerate(_tg):
+                h = sum(_h(r["by_g"][i]) for r in _rows if i in r["by_g"]); ab = sum(r["by_g"][i]["AB"] for r in _rows if i in r["by_g"])
+                _gstats.append((i, h, ab, h / ab if ab else 0))
+            _best = max(_gstats, key=lambda x: x[3]) if _gstats else None
+            _gm = "".join(f'<tr class="{"best" if _best and i == _best[0] else ""}"><td>Game {i + 1}</td>'
+                          f'<td>{h} / {ab}</td><td>{_fmt_avg(h, ab)}</td></tr>' for i, h, ab, _ in _gstats)
+
+            # leaders: AVG among players with enough at-bats in this tournament
+            _need = qual_min_ab(len(_tg))
+            _q = [r for r in _rows if r["AB"] >= _need]
+            def _lead(rows, key, fmt):
+                if not rows:
+                    return "—"
+                top = max(rows, key=key); v = key(top)
+                if v <= 0:
+                    return "—"
+                names = [r["pl"] for r in rows if key(r) == v]
+                return f'{_esc(", ".join(names[:2]))}{" +" + str(len(names) - 2) if len(names) > 2 else ""} – {fmt(top)}'
+            _q_sorted = sorted(_q, key=lambda r: (-r["avg"], -r["H"]))
+            _second = ([r for r in _q_sorted if r["avg"] < _q_sorted[0]["avg"]] or [None])[0] if _q_sorted else None
+            _leads = [
+                ("🏆", "Highest AVG", _lead(_q, lambda r: r["avg"], lambda r: _fmt_avg(r["H"], r["AB"]))),
+                ("🎯", "Most hits", _lead(_rows, lambda r: r["H"], lambda r: str(r["H"]))),
+                ("⭐", "2nd highest AVG", (f'{_esc(_second["pl"])} – {_fmt_avg(_second["H"], _second["AB"])}' if _second else "—")),
+                ("💣", "Most HR", _lead(_rows, lambda r: r["HR"], lambda r: str(r["HR"]))),
+                ("🏃", "Most RBI", _lead(_rows, lambda r: r["RBI"], lambda r: str(r["RBI"]))),
+                ("📈", "Best team game", (f'Game {_best[0] + 1} – {_fmt_avg(_best[1], _best[2])}' if _best else "—")),
+            ]
+            _lead_html = "".join(f'<div class="row"><span class="ic">{ic}</span><span class="lab">{lab}</span>'
+                                 f'<span class="val">{val}</span></div>' for ic, lab, val in _leads)
+            st.markdown(
+                '<div class="sum-cards">'
+                '<div class="sum-card"><h4>Team Summary</h4><div class="sum-tiles">'
+                f'<div class="sum-tile hi"><div class="k">Team AVG</div><div class="v">{_fmt_avg(_tH, _tAB)}</div></div>'
+                f'<div class="sum-tile"><div class="k">Total Hits</div><div class="v">{_tH}</div></div>'
+                f'<div class="sum-tile"><div class="k">Total At-Bats</div><div class="v">{_tAB}</div></div></div></div>'
+                '<div class="sum-card"><h4>Team AVG by Game</h4><table class="sum-mini"><tr><th>Game</th><th>Hits / AB</th>'
+                f'<th>AVG</th></tr>{_gm}</table></div>'
+                f'<div class="sum-card"><h4>Tournament Leaders</h4><div class="sum-lead">{_lead_html}</div></div>'
+                '</div>', unsafe_allow_html=True)
+            st.caption(f"Hits / at-bats per game. Highest AVG needs {_need}+ at-bats in this tournament "
+                       f"({QUAL_AB_PER_GAME:g} per game). "
+                       + ("Walks count as hits (sidebar setting)." if walks_as_hits else
+                          "Walks don't count as hits or at-bats; turn on \"Walks count as hits\" in the sidebar to count them."))
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PAGE: ROSTER
