@@ -168,3 +168,119 @@ def render_summary_png(d: dict) -> bytes:
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+# ── Instagram story (9:16) ─────────────────────────────────────────────────────
+
+STORY_W, STORY_H = 1080, 1920
+SAFE_TOP, SAFE_BOTTOM = 220, 250  # Instagram covers the top (profile bar) and bottom (reply box)
+
+
+def _wrap(text, font, max_w):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if _w(t, font) <= max_w or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = w
+    return lines + ([cur] if cur else [])
+
+
+def render_story_png(d: dict) -> bytes:
+    """Vertical 1080x1920 summary for an Instagram story: condensed player table in large type,
+    team tiles and leaders, all inside the area Instagram doesn't cover. Same `d` as render_summary_png,
+    but its rows should carry only the condensed columns (no games)."""
+    img = Image.new("RGB", (STORY_W, STORY_H), BG)
+    img.paste(_gradient((STORY_W, 200), [(0, (70, 34, 58)), (1, BG)], 180), (0, 0))
+    dr = ImageDraw.Draw(img)
+    x0, x1 = 48, STORY_W - 48
+    y = SAFE_TOP
+
+    f_title, f_sub = _font(54, 900), _font(28, 500)
+    for line in _wrap(d["title"], f_title, x1 - x0)[:2]:
+        dr.text((x0, y), line, font=f_title, fill=TEXT); y += 62
+    for line in _wrap(d["subtitle"], f_sub, x1 - x0)[:2]:
+        dr.text((x0, y + 4), line, font=f_sub, fill=MUTED); y += 36
+    y += 22
+
+    # table: size rows to the space left after tiles and leaders
+    heads = ["#", "Player", "H/AB"] + d["cols"] + d["rate_cols"] + ["AVG"]
+    rows = d["rows"]
+    leaders = d["leaders"][:5]
+    tiles = d["tiles"][:3]
+    bottom_need = 40 + 150 + 30 + 58 + 54 * len(leaders) + 20
+    avail = (STORY_H - SAFE_BOTTOM) - y - bottom_need
+    row_h = int(max(40, min(66, avail / (len(rows) + 1))))
+    fs = int(row_h * 0.46)
+    f_head, f_cell, f_cell_b, f_avg = _font(fs - 2, 800), _font(fs, 500), _font(fs, 700), _font(fs + 2, 900)
+
+    tw = x1 - x0
+    fixed = {"#": 0.06, "Player": 0.27}
+    rest = [h for h in heads if h not in fixed]
+    share = (1 - sum(fixed.values())) / len(rest)
+    widths = [int(tw * fixed.get(h, share)) for h in heads]
+    widths[-1] += tw - sum(widths)
+
+    img.paste(_gradient((tw, row_h), [(0, HEAD_TOP), (1, HEAD_BOT)], 180), (x0, y))
+    dr = ImageDraw.Draw(img)
+    x = x0
+    for i, h in enumerate(heads):
+        if h == "AVG":
+            dr.rectangle((x, y, x + widths[i], y + row_h), fill=HEAD_BOT)
+        anchor, tx = ("lm", x + 14) if h == "Player" else ("mm", x + widths[i] / 2)
+        dr.text((tx, y + row_h / 2), h, font=f_head, fill=(255, 255, 255), anchor=anchor)
+        x += widths[i]
+    y += row_h
+    n_rate = len(d["rate_cols"])
+    for ri, r in enumerate(rows):
+        dr.rectangle((x0, y, x1, y + row_h), fill=ROW_ALT if ri % 2 else PANEL)
+        cells = [str(r["rank"]), r["name"], r["h_ab"]] + r["cols"] + r["rates"] + [r["avg"]]
+        x = x0
+        for i, v in enumerate(cells):
+            last = i == len(cells) - 1
+            if last:
+                dr.rectangle((x, y, x + widths[i], y + row_h), fill=AVG_BG)
+            elif i >= len(cells) - 1 - n_rate:
+                dr.rectangle((x, y, x + widths[i], y + row_h), fill=RATE_BG)
+            font = f_avg if last else (f_cell_b if i in (1, 2) or i >= len(cells) - 1 - n_rate else f_cell)
+            fill = MUTED if i == 0 or v == "—" else TEXT
+            if i == 1:
+                dr.text((x + 14, y + row_h / 2), _fit(v, font, widths[i] - 20), font=font, fill=fill, anchor="lm")
+            else:
+                dr.text((x + widths[i] / 2, y + row_h / 2), v, font=font, fill=fill, anchor="mm")
+            x += widths[i]
+        y += row_h
+
+    # team tiles (3 across)
+    y += 40
+    gap = 18
+    tw3 = (x1 - x0 - 2 * gap) // 3
+    f_k, f_v = _font(26, 700), _font(58, 900)
+    for i, (k, v, hi) in enumerate(tiles):
+        tx = x0 + i * (tw3 + gap)
+        if hi:
+            img.paste(_gradient((tw3, 150), [(0, HEAD_TOP), (1, HEAD_BOT)], 180), (tx, y))
+        else:
+            ImageDraw.Draw(img).rounded_rectangle((tx, y, tx + tw3, y + 150), 16, fill=PANEL)
+        dr = ImageDraw.Draw(img)
+        dr.text((tx + tw3 / 2, y + 38), k, font=f_k, fill=(255, 255, 255) if hi else MUTED, anchor="mm")
+        dr.text((tx + tw3 / 2, y + 100), str(v), font=f_v, fill=(255, 255, 255) if hi else TEXT, anchor="mm")
+    y += 150 + 30
+
+    # leaders
+    _header_bar(img, (x0, y, x1, y + 58), "Tournament Leaders", _font(30, 800))
+    dr = ImageDraw.Draw(img)
+    y += 58
+    f_lab, f_val = _font(30, 700), _font(30, 500)
+    for i, (lab, val) in enumerate(leaders):
+        dr.rectangle((x0, y, x1, y + 54), fill=ROW_ALT if i % 2 else PANEL)
+        dr.text((x0 + 20, y + 27), lab, font=f_lab, fill=TEXT, anchor="lm")
+        dr.text((x1 - 20, y + 27), _fit(val, f_val, (x1 - x0) * 0.55), font=f_val, fill=TEXT, anchor="rm")
+        y += 54
+
+    dr.text((STORY_W / 2, STORY_H - SAFE_BOTTOM + 40), "reapers-stats.streamlit.app", font=_font(24, 600),
+            fill=MUTED, anchor="mm")
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()

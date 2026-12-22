@@ -629,6 +629,12 @@ def _summary_png(key: str) -> bytes:
     import summary_export
     return summary_export.render_summary_png(json.loads(key))
 
+@st.cache_data(show_spinner=False, max_entries=16)
+def _story_png(key: str) -> bytes:
+    """9:16 Instagram story PNG of a tournament summary; `key` is the JSON of everything drawn."""
+    import summary_export
+    return summary_export.render_story_png(json.loads(key))
+
 def _player_card_html(name: str, positions: str, team: str, scope: str, row, streaks: dict, leads: list,
                       ranks: dict, qual_note: str, number: str = "") -> str:
     """Two-sided player card: photo on the front, stats on the back. Tapping the card flips it.
@@ -1838,18 +1844,24 @@ if page == "📊 Dashboard":
                               "PA": ab + (0 if walks_as_hits else _sum["BB"]) + _sum["SF"]})
             _rows.sort(key=lambda r: (-r["avg"], -r["H"], r["pl"].lower()))
 
+            _condensed = st.toggle("Condensed view", key="sum_condensed",
+                                   help="Hide the game-by-game columns, XBH, runs and SLG.")
             _rate_cols = ["SLG", "OPS"] if walks_as_hits else ["OBP", "SLG", "OPS"]
             _count_cols = ["XBH", "HR", "RBI", "R"]
+            if _condensed:
+                _rate_cols = [c for c in _rate_cols if c != "SLG"]
+                _count_cols = ["HR", "RBI"]
+            _gidx = [] if _condensed else list(range(len(_tg)))  # game columns to show
             _fmt_rate = lambda v, ok: (f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}") if ok else "—"
             _head = "".join(
                 f'<th>Game {i + 1}<span class="opp">{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
                 f'{"vs" if g.get("home_away") != "Away" else "@"} {_esc(g["opponent"])}</span></th>'
-                for i, g in enumerate(_tg))
+                for i, g in enumerate(_tg) if i in _gidx)
             _body = ""
             for rk, r in enumerate(_rows, 1):
                 cells = "".join(
                     (f'<td>{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}</td>' if i in r["by_g"] else '<td class="na">—</td>')
-                    for i in range(len(_tg)))
+                    for i in _gidx)
                 _body += (f'<tr><td class="rk">{rk}</td><td class="pl">{_esc(r["pl"])}</td>{cells}'
                           f'<td class="tot">{r["H"]} / {r["AB"]}</td>'
                           + "".join(f'<td>{r[c]}</td>' for c in _count_cols)
@@ -1924,10 +1936,10 @@ if page == "📊 Dashboard":
                 "title": f"{active_team_name} · {_tobj['name']}",
                 "subtitle": " · ".join(x for x in (f"Record {_tw}-{_tl}", _tobj.get("finish"), _tobj.get("location"), _span) if x),
                 "game_heads": [(f"Game {i + 1}", f'{g["result"]} {g["team_runs"]}-{g["opp_runs"]} '
-                                f'{"vs" if g.get("home_away") != "Away" else "@"} {g["opponent"]}') for i, g in enumerate(_tg)],
+                                f'{"vs" if g.get("home_away") != "Away" else "@"} {g["opponent"]}') for i, g in enumerate(_tg) if i in _gidx],
                 "cols": _count_cols, "rate_cols": _rate_cols,
                 "rows": [{"rank": rk, "name": r["pl"],
-                          "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—" for i in range(len(_tg))],
+                          "games": [f'{_h(r["by_g"][i])}-{r["by_g"][i]["AB"]}' if i in r["by_g"] else "—" for i in _gidx],
                           "h_ab": f'{r["H"]}/{r["AB"]}', "cols": [str(r[c]) for c in _count_cols],
                           "rates": [_fmt_rate(r[c], r["PA"] if c == "OBP" else r["AB"]) for c in _rate_cols],
                           "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
@@ -1942,11 +1954,29 @@ if page == "📊 Dashboard":
                         + f" Highest AVG needs {_need}+ AB.  reapers-stats.streamlit.app",
             }
             _png = _summary_png(json.dumps(_export, default=str))
-            _fname = re.sub(r"[^a-z0-9]+", "-", _tobj["name"].lower()).strip("-") + "-summary.png"
-            st.download_button("📸 Save summary as image", _png, _fname, "image/png", type="primary",
-                               help="One picture with every column and the team cards, ready to send.")
-            with st.expander("Preview the image"):
-                st.image(_png, use_container_width=True)
+            _fname = (re.sub(r"[^a-z0-9]+", "-", _tobj["name"].lower()).strip("-")
+                      + ("-summary-condensed.png" if _condensed else "-summary.png"))
+            # Instagram story: tall 9:16, always the condensed columns in large type
+            _s_rate = ["OPS"] if walks_as_hits else ["OBP", "OPS"]
+            _story = dict(_export, cols=["HR", "RBI"], rate_cols=_s_rate, game_heads=[],
+                          rows=[{"rank": rk, "name": r["pl"], "games": [], "h_ab": f'{r["H"]}/{r["AB"]}',
+                                 "cols": [str(r["HR"]), str(r["RBI"])],
+                                 "rates": [_fmt_rate(r[c], r["PA"] if c == "OBP" else r["AB"]) for c in _s_rate],
+                                 "avg": _fmt_avg(r["H"], r["AB"])} for rk, r in enumerate(_rows, 1)],
+                          tiles=[("Team AVG", _fmt_avg(_tH, _tAB), True), ("Team OPS", _fmt_rate(_td["OPS"], _tAB), False),
+                                 ("Record", f"{_tw}-{_tl}", False)],
+                          leaders=[x for x in _export["leaders"] if x[0] != "2nd highest AVG"])
+            _story_img = _story_png(json.dumps(_story, default=str))
+            _b1, _b2 = st.columns(2)
+            _b1.download_button("📸 Save summary as image", _png, _fname, "image/png", type="primary",
+                                use_container_width=True,
+                                help="One wide picture with every column and the team cards, ready to send.")
+            _b2.download_button("📱 Save for IG story", _story_img, _fname.replace("-summary", "-story")
+                                .replace("-condensed", ""), "image/png", type="primary", use_container_width=True,
+                                help="Tall 9:16 picture sized for an Instagram story, with large text.")
+            with st.expander("Preview the images"):
+                st.image(_png, caption="Summary image", use_container_width=True)
+                st.image(_story_img, caption="IG story", width=320)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PAGE: ROSTER
