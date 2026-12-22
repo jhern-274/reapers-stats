@@ -31,6 +31,15 @@ def _header_bar(img, box, text, font):
     ImageDraw.Draw(img).text(((x0 + x1) / 2, (y0 + y1) / 2), text, font=font, fill=(255, 255, 255), anchor="mm")
 
 
+def _fit(text, font, max_w):
+    """text, shortened with … so it fits max_w."""
+    if _w(text, font) <= max_w:
+        return text
+    while text and _w(text + "…", font) > max_w:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
 def render_summary_png(d: dict) -> bytes:
     """d: title, subtitle, game_heads [(label, sub)], cols [label], rate_cols [label],
     rows [{rank, name, games [str], cols [str], rates [str], avg}], tiles [(label, value, highlight)],
@@ -45,18 +54,20 @@ def render_summary_png(d: dict) -> bytes:
     heads = (["#", "Player"] + [g[0] for g in d["game_heads"]] + ["H/AB"] + d["cols"] + d["rate_cols"] + ["AVG"])
     subs = ["", ""] + [g[1] for g in d["game_heads"]] + [""] * (1 + len(d["cols"]) + len(d["rate_cols"]) + 1)
     n_g = len(d["game_heads"])
+    split = lambda sb: (" ".join(sb.split(" ")[:2]), " ".join(sb.split(" ")[2:])) if sb else ("", "")
     widths = []
     for i, h in enumerate(heads):
         vals = []
         for r in d["rows"]:
             cells = [str(r["rank"]), r["name"]] + r["games"] + [r["h_ab"]] + r["cols"] + r["rates"] + [r["avg"]]
             vals.append(cells[i])
-        w = max([_w(h, f_head)] + [min(_w(subs[i], f_head_sub), 150)] + [_w(v, f_cell_b) for v in vals])
+        w = max([_w(h, f_head)] + [min(max(_w(x, f_head_sub) for x in split(subs[i])), 150)]
+                + [_w(v, f_cell_b) for v in vals])
         widths.append(int(w) + (28 if i else 20))
     table_w = sum(widths)
     W = max(table_w, 1100) + 2 * PAD
 
-    head_h, row_h = 74 if n_g else 52, 46
+    head_h, row_h = 92 if n_g else 52, 46
     table_h = head_h + row_h * len(d["rows"])
     card_h = 300
     H = PAD + 110 + table_h + 30 + card_h + 70
@@ -76,8 +87,10 @@ def render_summary_png(d: dict) -> bytes:
         if i == len(heads) - 1:
             dr.rectangle((x, y0, x + widths[i], y0 + head_h), fill=HEAD_BOT)
         if sb:
-            dr.text((cx, y0 + head_h / 2 - 12), h, font=f_head, fill=(255, 255, 255), anchor="mm")
-            dr.text((cx, y0 + head_h / 2 + 16), sb, font=f_head_sub, fill=(255, 230, 240), anchor="mm")
+            l1, l2 = split(sb)
+            dr.text((cx, y0 + 24), h, font=f_head, fill=(255, 255, 255), anchor="mm")
+            dr.text((cx, y0 + 52), l1, font=f_head_sub, fill=(255, 230, 240), anchor="mm")
+            dr.text((cx, y0 + 72), _fit(l2, f_head_sub, widths[i] - 10), font=f_head_sub, fill=(255, 230, 240), anchor="mm")
         else:
             dr.text((x + 14, y0 + head_h / 2) if i == 1 else (cx, y0 + head_h / 2), h, font=f_head,
                     fill=(255, 255, 255), anchor="lm" if i == 1 else "mm")
